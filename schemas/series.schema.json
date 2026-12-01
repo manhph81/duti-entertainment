@@ -1,0 +1,440 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "series",
+  "description": "A video series (docs/SERIES-PLAN.md): N episodes, each a normal job. projects/_series/<id>/series.json",
+  "type": "object",
+  "required": [
+    "id",
+    "theme",
+    "settings",
+    "state",
+    "created",
+    "episodes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^S[0-9]{2,3}$"
+    },
+    "theme": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200,
+      "description": "the big topic the user typed"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "series title (from the plan)"
+    },
+    "outline": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 6000,
+      "description": "what the person wrote: story → characters (name, role, look, traits) + plot / episodes; facts → notes. The plan follows it (series.prompt)"
+    },
+    "hashtag": {
+      "type": "string",
+      "pattern": "^#[a-z0-9]{3,40}$",
+      "description": "one hashtag for every episode"
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "planning",
+        "plan_failed",
+        "review",
+        "approved",
+        "running",
+        "paused",
+        "done",
+        "cancelled"
+      ]
+    },
+    "created": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "string"
+    },
+    "approved_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "plan_issues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "plan_warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "plan_advice": {
+      "type": "array",
+      "description": "warnings with a recommended fix — the person agrees, the model applies it (action fix_advice)",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "episode",
+          "text",
+          "fix",
+          "instruction"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^a[0-9]{1,2}$"
+          },
+          "episode": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          },
+          "instruction": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "feedback": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000
+    },
+    "paused_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "episode_failed",
+        "user",
+        "budget",
+        "setup_failed",
+        null
+      ],
+      "description": "episode_failed → runs on by itself once that episode is done; setup_failed → the next episode could not be prepared (its job was cancelled)"
+    },
+    "origin": {
+      "enum": [
+        "ui",
+        "line"
+      ],
+      "description": "where it was made: line → the plan is sent to LINE for approval"
+    },
+    "line_user": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "notified": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "LINE messages already sent (review, plan_failed, budget…)"
+    },
+    "settings": {
+      "type": "object",
+      "required": [
+        "episodes",
+        "duration_s",
+        "audience",
+        "auto_approve",
+        "review_plan"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "episodes": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 10
+        },
+        "mode": {
+          "enum": [
+            "facts",
+            "story"
+          ],
+          "description": "facts = kiến thức có nguồn (research chung); story = truyện hư cấu nhiều tập (story_bible.json). Missing = facts"
+        },
+        "duration_s": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 180
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "character": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "channel": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$",
+          "description": "channel profile of every episode (studio/channel.py); null = config channel.default"
+        },
+        "voice": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 40
+        },
+        "music": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200,
+          "description": "library track name (one for the whole series) | 'ai' | 'library' (each episode picks a library track + cut) | null = config"
+        },
+        "engine": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 10
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 300
+        },
+        "claude_model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 10
+        },
+        "fallback_models": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "description": "model dự phòng (local-ai) for the planning + every episode, tried in order when the model fails (503, quota…)"
+        },
+        "auto_approve": {
+          "type": "boolean"
+        },
+        "review_plan": {
+          "type": "boolean"
+        },
+        "max_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1000,
+          "description": "token budget of the whole series (planning + episodes); null = no limit"
+        },
+        "auto_retry": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "a failed episode is run again by itself this many times"
+        },
+        "on_fail": {
+          "enum": [
+            "pause",
+            "skip"
+          ],
+          "description": "still failing after the retries: pause the series | skip the episode and go on"
+        },
+        "publish": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Series tự đăng (docs/PUBLISH-PLAN.md §7): chỉ người bật được (enabled_by human, qua UI); studio/series_publish.py",
+          "additionalProperties": false,
+          "required": [
+            "auto",
+            "platforms",
+            "interval_h",
+            "when",
+            "playlist"
+          ],
+          "properties": {
+            "auto": {
+              "type": "boolean"
+            },
+            "platforms": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "youtube",
+                  "facebook",
+                  "tiktok"
+                ]
+              }
+            },
+            "start": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "giờ đăng tập 1; null = lúc bắt đầu lên lịch + 30 phút, tròn giờ"
+            },
+            "interval_h": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 48
+            },
+            "when": {
+              "enum": [
+                "all_done",
+                "rolling"
+              ]
+            },
+            "playlist": {
+              "type": "boolean",
+              "description": "YouTube: 1 danh sách phát cho cả series"
+            },
+            "enabled_by": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "human",
+                null
+              ]
+            },
+            "enabled_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "episodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "n",
+          "title",
+          "question",
+          "angle",
+          "fact_ids"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "facts: the one question this episode answers (QA: ≥ 3 chars); story: what the viewer wants to know — optional, may be ''"
+          },
+          "angle": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "fact_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^f[0-9]{2}$"
+            },
+            "description": "facts mode; [] in story mode"
+          },
+          "beats": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "description": "story mode: what happens in this episode, in order (3–6 short lines)"
+          },
+          "recap": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "1 short line about the previous episode (said after the hook)"
+          },
+          "open_loop": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "the question that leads to the next episode ('' for the last)"
+          },
+          "job": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{4}$"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "created",
+              "running",
+              "done",
+              "failed",
+              "skipped"
+            ]
+          },
+          "retries": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "times the runner ran this episode's job again after a failure"
+          }
+        }
+      }
+    }
+  }
+}

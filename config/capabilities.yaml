@@ -1,0 +1,98 @@
+# Single capability matrix for all deploy profiles (ADR-0011, PLAN G8.1).
+# Profile selected by env DUTI_PROFILE=local|hosted (default: local).
+# Business code never branches on `if profile == ...`; it checks capabilities via libs/platform/capabilities.py.
+
+profiles: [local, hosted]
+
+capabilities:
+  ai.local:
+    label: "AI local (local-ai-agent / Ollama)"
+    description: "Engine local, Lab thử model, giải phóng VRAM, danh sách model Ollama, stage.sh run"
+    profiles:
+      local: true
+      hosted: false
+    disabled_reason: "Bản hosting không có Ollama / local-ai-agent — chọn engine khác (Agent chat) hoặc chạy trên máy local."
+
+  ops.machine:
+    label: "Thao tác máy studio"
+    description: "check / doctor / wsl_check, tiến trình mồ côi, dán địa chỉ VS Code Ports, run.sh"
+    profiles:
+      local: true
+      hosted: false
+    disabled_reason: "Thao tác máy chỉ chạy ở bản local trên máy studio."
+
+  ai.claude_cli:
+    label: "Claude Code CLI (gói Claude trên máy)"
+    description: "Engine claude chạy qua claude -p đã đăng nhập trên máy local"
+    profiles:
+      local: true
+      hosted: false
+    disabled_reason: "Claude CLI chỉ chạy ở máy local đã đăng nhập — trên hosting bật Claude API hoặc dùng Agent chat."
+
+  ai.claude_api:
+    label: "Claude API (có trần ngân sách)"
+    description: "Engine claude gọi Anthropic API (mặc định tắt, chủ studio bật + trần ngân sách — ADR-0013)"
+    profiles:
+      local: false
+      hosted: false
+    disabled_reason: "Claude API đang tắt — bật trong cài đặt cùng trần ngân sách để dùng."
+
+  ai.chat:
+    label: "Agent chat"
+    description: "Engine chat (agent lane)"
+    profiles:
+      local: true
+      hosted: true
+    disabled_reason: "Agent chat đang tắt."
+
+  media.cpu:
+    label: "Dựng & render CPU (FFmpeg / Pillow)"
+    description: "edit, compose, overlay, sfx, video QA, cắt nhạc"
+    profiles:
+      local: true
+      hosted: true
+    disabled_reason: "Bước xử lý media CPU đang tắt."
+
+  media.local_models:
+    label: "Model media trên máy (GPU / MLX)"
+    description: "VieNeu-TTS, mflux/ComfyUI, ACE-Step, Whisper, Demucs, LoRA nhân vật, giọng game"
+    profiles:
+      local: true
+      hosted: false
+    disabled_reason: "Model media GPU/MLX chỉ chạy trên máy local (hoặc worker local nối vào hosting ở G8.7)."
+
+  core.studio:
+    label: "Nghiệp vụ lõi Duti Studio"
+    description: "LINE OA, app API, đăng bài, series, lịch đăng, kênh, thư viện nhạc, kho giọng, game Duti Paint"
+    profiles:
+      local: true
+      hosted: true
+    disabled_reason: "Tính năng lõi đang tắt."
+
+# Task whitelist (@kind in services/orchestrator/tasks.py) → required capability
+tasks:
+  check: ops.machine
+  doctor: ops.machine
+  wsl_check: ops.machine
+  stage_run: ai.local
+  assets: media.local_models
+  render: media.cpu
+  music_use: media.cpu
+  publish: core.studio
+  publish_due: core.studio
+  series_publish: core.studio
+  series_plan: core.studio
+  tts_voices: media.local_models
+  tts_try: media.local_models
+  game_voice: media.local_models
+  beat_install: media.local_models
+  beat_fetch: media.local_models
+  beat_lyrics: media.local_models
+  beat_score: media.local_models
+  beat_split: media.local_models
+  char_preview: media.local_models
+  char_dataset: media.local_models
+  char_prepare: media.local_models
+  char_check: media.local_models
+  char_train: media.local_models
+  char_export: media.local_models

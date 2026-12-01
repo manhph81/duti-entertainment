@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "script",
+  "title": "Narration script, split into timed sections",
+  "type": "object",
+  "required": [
+    "title",
+    "duration_s",
+    "sections"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "duration_s": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "voice_direction": {
+      "type": "string",
+      "description": "Pace, energy, emotion for TTS"
+    },
+    "hook_options": {
+      "type": "array",
+      "description": "The 5 hooks written for this video, scored by studio/tools/hookscore.py; the best one is the hook section",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "text": {"type": "string", "minLength": 1},
+          "score": {"type": "integer", "minimum": 0, "maximum": 100},
+          "formula": {"type": "string"}
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "start_s",
+          "end_s",
+          "narration"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]+$"
+          },
+          "kind": {
+            "enum": [
+              "hook",
+              "curiosity",
+              "value",
+              "open_loop",
+              "cta"
+            ]
+          },
+          "start_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_s": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "narration": {
+            "type": "string",
+            "minLength": 1
+          },
+          "on_screen_text": {
+            "type": "string"
+          },
+          "curiosity_beat": {
+            "type": "boolean",
+            "default": false
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subtitle_text": {
+            "type": "string",
+            "description": "What to show as subtitles (digits instead of spoken number words). Defaults to narration."
+          }
+        }
+      }
+    }
+  }
+}

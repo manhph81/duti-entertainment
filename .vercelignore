@@ -1,0 +1,9 @@
+# Vercel sees ONLY the web UI from this folder (vercel.json "builds": ui/ static + deploy/vercel-ui/api/proxy.js).
+# Everything else — gateway, studio, .env with your keys, job data — stays off Vercel (a CLI deploy would upload it).
+/*
+!/ui
+!/deploy
+!/vercel.json
+/deploy/*
+!/deploy/vercel-ui
+/deploy/vercel-ui/public

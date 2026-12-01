@@ -1,0 +1,75 @@
+# Secrets
+.env
+.env.*
+!.env.example
+# lock file of studio/publish/tokens.py while it writes .env
+..env.lock
+
+# Job outputs (artifacts, assets, renders)
+projects/*
+!projects/.gitkeep
+# Reference job 0001 copied by `make port-layout` (215 MB at the source): local fixture, never in git
+# (owner decision 2026-12-01, docs/port/BASELINE.md)
+tests/golden/0001/
+# G0.3 golden recorded from the source by `make golden` (holds job 0001 content → same rule)
+tests/golden/api/
+
+# Local models & caches
+models/
+.cache/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Common music library: files stay local (licensing), only the README is tracked
+library/music/*
+!library/music/README.md
+
+# Ảnh mẫu nhân vật (tạo lại được bằng scripts/character_preview.sh)
+library/characters/*/sample-seed*.png
+# Ảnh tham chiếu đặt cạnh nhân vật (có thể là ảnh người thật) + file rác của Windows: không commit
+library/characters/*/*.jpg
+library/characters/*/*.jpeg
+library/characters/*/*.webp
+*:Zone.Identifier
+# LoRA nhân vật: dataset ảnh, checkpoint, file .safetensors (nặng, tạo lại được)
+library/characters/*/dataset/
+# mflux ghi vào lora/training_<ngày giờ>/ (checkpoint .zip ~56 MB, preview, loss) — pattern cũ "training/" không khớp
+library/characters/*/lora/training*/
+library/characters/*/lora/*.log
+# train.json do prepare sinh ra, chứa đường dẫn tuyệt đối của máy
+library/characters/*/lora/train.json
+library/characters/*/lora/*.safetensors
+
+# Sound effects: your own files + the generated built-ins stay local, only the README is tracked
+library/sfx/*
+!library/sfx/README.md
+
+# giọng game do ./scripts/game_voice.sh tạo (studio/tools/game_voice.py) — say.json là của bạn, vẫn commit
+ui/games/*/voice/*.mp3
+ui/games/*/voice/manifest.js
+
+# bản dựng để deploy (scripts/game_deploy.sh) — dist/duti-paint/.vercel = liên kết project Vercel trên máy này
+/dist/
+/deploy/vercel-ui/public/
+
+# Temporal dev server (profile local): database file + downloaded CLI
+.temporal/
+
+# docker compose secrets of the local stack (make compose-secrets) — ADR-0015
+.compose/
+# Local backup archives (tools/backup.py)
+backups/
+# Terraform state / providers (deploy/aws/terraform, PLAN G8.5)
+.terraform/
+*.tfstate*

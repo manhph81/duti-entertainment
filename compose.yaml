@@ -1,0 +1,225 @@
+# Profile `compose` (ADR-0015 §2): the `hosted` shape on one machine, to try things before AWS.
+#   docker compose up -d temporal postgres s3        infra only (Temporal UI http://127.0.0.1:8233)
+#   docker compose run --rm check                     test suite inside the image
+#   docker compose --profile app up -d                + app services (G6.3, ADR-0015)
+# Every port listens on 127.0.0.1 only. Host ports avoid the usual ones (another Postgres on 5432 is common, e.g.
+# local-ai-agent; WSL mirrored networking reserves Windows' excluded ranges such as 55xxx without an error) and can be
+# changed in .env: DUTI_TEMPORAL_PORT, DUTI_TEMPORAL_UI_PORT, DUTI_POSTGRES_PORT, DUTI_S3_PORT. GPU / Ollama workers stay native on the machine and connect to `temporal`.
+# Local-only credentials below are for this compose stack only — never reuse them on AWS (Secrets Manager there).
+
+name: duti
+
+x-app: &app
+  build:
+    context: .
+    target: runtime
+  image: duti/app:local
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DUTI_PROFILE: hosted
+    TEMPORAL_ADDRESS: temporal:7233
+    TEMPORAL_NAMESPACE: default
+    DATABASE_URL_FILE: /run/secrets/database_url
+    DUTI_SERVICE_TOKEN_FILE: /run/secrets/service_token
+    S3_ENDPOINT_URL: http://s3:8333
+    S3_BUCKET: duti-local
+    STUDIO_DATA_DIR: /var/lib/duti/projects
+    STUDIO_MUSIC_DIR: /var/lib/duti/music
+    STUDIO_LEARNINGS: /var/lib/duti/learnings.md
+    DUTI_RPC_HOST: "0.0.0.0"
+    DUTI_SVC_CATALOG_URL: http://catalog:8101
+    DUTI_SVC_NOTIFY_URL: http://notify:8102
+    DUTI_SVC_QA_URL: http://qa:8103
+    DUTI_SVC_PUBLISH_URL: http://publish:8104
+    DUTI_SVC_CREATIVE_URL: http://creative:8105
+    DUTI_SVC_BEAT_URL: http://beat:8106
+    DUTI_SVC_MEDIA_URL: http://media:8107
+  secrets:
+    - database_url
+    - service_token
+  volumes:
+    - duti-data:/var/lib/duti
+  read_only: true
+  tmpfs:
+    - /tmp
+  depends_on:
+    temporal:
+      condition: service_started
+    postgres:
+      condition: service_healthy
+    s3:
+      condition: service_started
+  profiles: ["app"]
+
+x-worker-env: &worker-env
+  DUTI_PROFILE: hosted
+  TEMPORAL_ADDRESS: temporal:7233
+  TEMPORAL_NAMESPACE: default
+  DATABASE_URL_FILE: /run/secrets/database_url
+  DUTI_SERVICE_TOKEN_FILE: /run/secrets/service_token
+  S3_ENDPOINT_URL: http://s3:8333
+  S3_BUCKET: duti-local
+  STUDIO_DATA_DIR: /var/lib/duti/projects
+  STUDIO_MUSIC_DIR: /var/lib/duti/music
+  STUDIO_LEARNINGS: /var/lib/duti/learnings.md
+  DUTI_RPC_HOST: "0.0.0.0"
+  DUTI_SVC_CATALOG_URL: http://catalog:8101
+  DUTI_SVC_NOTIFY_URL: http://notify:8102
+  DUTI_SVC_QA_URL: http://qa:8103
+  DUTI_SVC_PUBLISH_URL: http://publish:8104
+  DUTI_SVC_CREATIVE_URL: http://creative:8105
+  DUTI_SVC_BEAT_URL: http://beat:8106
+  DUTI_SVC_MEDIA_URL: http://media:8107
+  DUTI_SVC_EDGE_URL: http://gateway:8108
+  DUTI_SVC_ORCHESTRATOR_URL: http://gateway:8109
+
+services:
+  temporal:
+    image: temporalio/temporal:latest@sha256:b228dadf9cdb6c7c02a1394b89dd76f827aac9760e458fce42f0899a10141225
+    # The image runs as user `temporal` (uid 1000): keep the DB in its home, which a fresh named volume inherits
+    # ownership from. A volume at a path missing from the image (e.g. /data) is root-owned → "unable to open database file".
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/home/temporal/temporal.db", "--ui-port", "8233"]
+    ports:
+      - "127.0.0.1:${DUTI_TEMPORAL_PORT:-7233}:7233"
+      - "127.0.0.1:${DUTI_TEMPORAL_UI_PORT:-8233}:8233"
+    volumes:
+      - temporal-home:/home/temporal
+
+  postgres:
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    environment:
+      POSTGRES_USER: duti
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_DB: duti
+    secrets:
+      - postgres_password
+    ports:
+      - "127.0.0.1:${DUTI_POSTGRES_PORT:-15432}:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U duti -d duti"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  s3:
+    # S3-compatible stand-in for Cloudflare R2 (SeaweedFS, Apache-2.0). MinIO images are no longer publicly pullable.
+    image: chrislusf/seaweedfs:latest@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333"]
+    ports:
+      - "127.0.0.1:${DUTI_S3_PORT:-18333}:8333"
+    volumes:
+      - s3:/data
+
+  check:
+    build:
+      context: .
+      target: test
+    image: duti/app:test
+    command: ["uv", "run", "--frozen", "pytest", "-q"]
+    profiles: ["check"]
+
+  # App services (PLAN G6.3, ADR-0015 / ADR-0024): one container per service, shared image `duti/app:local`.
+  catalog:
+    <<: *app
+    environment: *worker-env
+    command: ["python", "-m", "services.catalog.serve", "--port", "8101"]
+
+  notify:
+    <<: *app
+    environment: *worker-env
+    command: ["python", "-m", "services.notify.serve", "--port", "8102"]
+
+  qa:
+    <<: *app
+    environment: *worker-env
+    command: ["python", "-m", "services.qa.serve", "--port", "8103"]
+
+  publish:
+    <<: *app
+    environment: *worker-env
+    command: ["python", "-m", "services.publish.serve", "--port", "8104"]
+
+  creative:
+    <<: *app
+    environment: *worker-env
+    command: ["python", "-m", "services.creative.serve", "--port", "8105"]
+
+  beat:
+    <<: *app
+    environment: *worker-env
+    command: ["python", "-m", "services.beat.serve", "--port", "8106"]
+
+  media:
+    <<: *app
+    environment: *worker-env
+    command: ["python", "-m", "services.media.serve", "--port", "8107"]
+
+  gateway:
+    <<: *app
+    command: ["python", "-m", "services.bff.serve", "--port", "8080", "--public-port", "8081"]
+    environment:
+      DUTI_PROFILE: hosted
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: default
+      DATABASE_URL_FILE: /run/secrets/database_url
+      DUTI_SERVICE_TOKEN_FILE: /run/secrets/service_token
+      S3_ENDPOINT_URL: http://s3:8333
+      S3_BUCKET: duti-local
+      STUDIO_DATA_DIR: /var/lib/duti/projects
+      STUDIO_MUSIC_DIR: /var/lib/duti/music
+      STUDIO_LEARNINGS: /var/lib/duti/learnings.md
+      STUDIO_LISTEN: "0.0.0.0"
+      DUTI_PUBLIC_LISTEN: "0.0.0.0"
+      DUTI_RPC_HOST: "0.0.0.0"
+      DUTI_SVC_EDGE_PORT: "8108"
+      DUTI_SVC_ORCHESTRATOR_PORT: "8109"
+      DUTI_SVC_CATALOG_URL: http://catalog:8101
+      DUTI_SVC_NOTIFY_URL: http://notify:8102
+      DUTI_SVC_QA_URL: http://qa:8103
+      DUTI_SVC_PUBLISH_URL: http://publish:8104
+      DUTI_SVC_CREATIVE_URL: http://creative:8105
+      DUTI_SVC_BEAT_URL: http://beat:8106
+      DUTI_SVC_MEDIA_URL: http://media:8107
+    ports:
+      - "127.0.0.1:${DUTI_UI_PORT:-8080}:8080"
+      - "127.0.0.1:${DUTI_PUBLIC_PORT:-8081}:8081"
+    depends_on:
+      temporal:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+      s3:
+        condition: service_started
+      catalog:
+        condition: service_started
+      notify:
+        condition: service_started
+      qa:
+        condition: service_started
+      publish:
+        condition: service_started
+      creative:
+        condition: service_started
+      beat:
+        condition: service_started
+      media:
+        condition: service_started
+
+secrets:
+  # Generated once by `make compose-secrets` into .compose/ (gitignored, dockerignored). Local stack only.
+  postgres_password:
+    file: .compose/postgres_password
+  database_url:
+    file: .compose/database_url
+  service_token:
+    file: .compose/service_token
+
+volumes:
+  temporal-home:
+  postgres:
+  s3:
+  duti-data:

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scene_plan",
+  "title": "Shot list mapped to script sections",
+  "type": "object",
+  "required": ["style_bible", "scenes"],
+  "additionalProperties": false,
+  "properties": {
+    "style_bible": {
+      "type": "object",
+      "required": ["look"],
+      "properties": {
+        "look": {"type": "string", "description": "Shared visual style appended to every prompt"},
+        "palette": {"type": "string"},
+        "characters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "description"],
+            "properties": {"name": {"type": "string"}, "description": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "section_id", "start_s", "end_s", "visual_type", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^s[0-9]{2}$"},
+          "section_id": {"type": "string"},
+          "start_s": {"type": "number", "minimum": 0},
+          "end_s": {"type": "number", "exclusiveMinimum": 0},
+          "visual_type": {"enum": ["ai_video", "ai_image", "stock_video", "stock_image", "text_card"]},
+          "description": {"type": "string"},
+          "prompt": {"type": "string", "description": "Generation prompt: subject, setting, camera angle, camera move, light, style"},
+          "camera": {"type": "string"},
+          "motion": {"enum": ["none", "zoom_in", "zoom_out", "pan_left", "pan_right"], "default": "none"},
+          "highlight_words": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

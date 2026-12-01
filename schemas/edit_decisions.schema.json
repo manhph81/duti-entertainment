@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "edit_decisions",
+  "title": "Timeline built from real voice timings",
+  "type": "object",
+  "required": ["job_id", "fps", "width", "height", "duration_s", "voice", "clips", "subtitles", "headlines", "music"],
+  "additionalProperties": false,
+  "properties": {
+    "job_id": {"type": "string"},
+    "fps": {"type": "integer"},
+    "width": {"type": "integer"},
+    "height": {"type": "integer"},
+    "duration_s": {"type": "number", "exclusiveMinimum": 0},
+    "voice": {"type": "array", "items": {"type": "object", "required": ["section_id", "file", "start_s", "duration_s"],
+      "properties": {"section_id": {"type": "string"}, "file": {"type": "string"}, "start_s": {"type": "number"}, "duration_s": {"type": "number"}}}},
+    "clips": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["scene_id", "visual_type", "start_s", "end_s", "motion"],
+      "properties": {"scene_id": {"type": "string"}, "visual_type": {"type": "string"}, "file": {"type": ["string", "null"]},
+        "start_s": {"type": "number"}, "end_s": {"type": "number"}, "motion": {"type": "string"},
+        "card_big": {"type": "string"}, "card_small": {"type": "string"}}}},
+    "subtitles": {"type": "array", "items": {"type": "object", "required": ["text", "start_s", "end_s"],
+      "properties": {"text": {"type": "string"}, "start_s": {"type": "number"}, "end_s": {"type": "number"},
+        "highlight": {"type": "array", "items": {"type": "string"}}}}},
+    "headlines": {"type": "array", "items": {"type": "object", "required": ["text", "start_s", "end_s"],
+      "properties": {"text": {"type": "string"}, "start_s": {"type": "number"}, "end_s": {"type": "number"}}}},
+    "sfx": {"type": "array", "description": "sound effects at the cuts (studio/tools/sfx.py)", "items": {"type": "object",
+      "required": ["kind", "file", "start_s", "gain_db"], "properties": {"kind": {"enum": ["whoosh", "swish", "pop"]},
+        "file": {"type": "string"}, "start_s": {"type": "number", "minimum": 0}, "gain_db": {"type": "number"}}}},
+    "music": {"type": ["object", "null"], "properties": {"file": {"type": "string"}, "gain_db": {"type": "number"}, "fade_out_s": {"type": "number"}}},
+    "notes": {"type": "array", "items": {"type": "string"}}
+  }
+}

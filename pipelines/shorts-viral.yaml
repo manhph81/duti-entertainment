@@ -1,0 +1,118 @@
+# Pipeline manifest — video Shorts dọc 9:16, tiếng Việt, 30–90s.
+#
+# Executive producer (skills/meta/executive-producer.md) đọc file này để biết:
+#   - thứ tự stage, artifact vào/ra (schema trong schemas/), cổng duyệt
+#   - director skill cần đọc TRƯỚC khi làm stage
+#   - ai làm (agent | user: lệnh chạy lâu), lệnh cần chạy, tiêu chí review
+# Trạng thái mỗi stage nằm ở projects/<job>/checkpoint_<stage>.json (services/orchestrator/checkpoint.py).
+name: shorts-viral
+version: "1.0"
+description: Video ngắn TikTok / Reels / Shorts — research có nguồn, giọng đọc VieNeu, ảnh AI local, phụ đề tiếng Việt.
+
+defaults:
+  duration_s: 60
+  budget_usd: 3.00
+  max_revisions_per_stage: 3      # quá số lần sửa → hỏi người dùng thay vì sửa tiếp
+  qa_script_min_score: 85
+
+stages:
+  - name: intake
+    skill: skills/directors/intake.md
+    by: agent
+    outputs: [brief]
+    gate: false
+    review: ["brief hợp lệ schema", "đối tượng cụ thể (tuổi, thói quen)", "mục tiêu CTA rõ"]
+
+  - name: research
+    skill: skills/directors/research.md
+    by: agent
+    inputs: [brief]
+    outputs: [research_brief]
+    gate: false
+    review: ["≥ 5 fact, mỗi fact có URL nguồn đã mở được", "caveats ghi rõ phạm vi", "≥ 3 góc khác nhau", "có danh sách avoid"]
+
+  - name: proposal
+    skill: skills/directors/proposal.md
+    by: agent
+    inputs: [brief, research_brief]
+    outputs: [proposal]
+    gate: true                      # người dùng chọn góc + duyệt kế hoạch sản xuất & chi phí
+    review: ["3 concept khác nhau thật", "chi phí ước tính theo từng dòng", "kế hoạch đúng công cụ đang có"]
+
+  - name: script
+    skill: skills/directors/script.md
+    by: agent
+    inputs: [proposal, research_brief]
+    outputs: [script]
+    gate: true
+    command: "uv run python -m services.orchestrator.job fill {job} && uv run python -m services.qa.qa_script {job}"
+    rules:
+      - "Cấu trúc: hook → curiosity → value… → open_loop → cta"
+      - "Hook xong trong ≤ 5s, câu đầu gây sốc/tò mò ngay"
+      - "Khoảng cách giữa hai curiosity beat ≤ 8s"
+      - "Câu ngắn, nhịp nhanh, không thuật ngữ học thuật"
+      - "Thời lượng ước tính trong ±10% so với brief"
+      - "Mọi con số phải nằm trong research_brief và đúng caveats; không dùng câu trong avoid"
+      - "narration viết số bằng chữ (cho TTS); subtitle_text viết số bằng chữ số"
+    review: ["qa_script ≥ 85 và 0 lỗi chặn"]
+    # Tập của series truyện (docs/SERIES-PLAN.md S5, services/creative/story.py): truyện hư cấu, không fact — thay skill + rules + review ở trên
+    story:
+      skill: skills/directors/story_script.md
+      rules:
+        - "Cấu trúc: hook → curiosity → value (các cảnh truyện)… → open_loop (cliffhanger, không bắt buộc là câu hỏi) → cta"
+        - "Hook xong trong ≤ 5s: mở ngay giữa tình huống gay cấn, không giới thiệu dài"
+        - "Khoảng cách giữa hai curiosity beat ≤ 8s (twist, câu thoại bất ngờ, hé lộ)"
+        - "Kể đúng research_brief.story.beats theo thứ tự, đúng tên + tính cách nhân vật"
+        - "Truyện hư cấu: không “Sự thật thứ…”, không số liệu / nghiên cứu, sources để trống"
+        - "Câu ngắn, nhịp nhanh, thoại nhân vật trong ngoặc kép"
+        - "Kể, đừng hỏi: curiosity beat là việc xảy ra; curiosity + value tối đa 1 câu hỏi người xem; hook không chép câu hỏi / recap của kế hoạch"
+        - "open_loop kể đúng cliffhanger của kế hoạch; không kể diễn biến của tập sau"
+        - "Thời lượng ước tính trong ±10% so với brief"
+        - "narration viết số bằng chữ (cho TTS); subtitle_text viết số bằng chữ số"
+      review: ["qa_script ≥ 85 và 0 lỗi chặn", "kể đúng beats của tập", "open_loop là cliffhanger dẫn vào tập sau"]
+
+  - name: scene_plan
+    skill: skills/directors/scene_plan.md
+    by: agent
+    inputs: [script]
+    outputs: [scene_plan]
+    gate: true
+    command: "uv run python -m services.orchestrator.job fill {job}"
+    review: ["mỗi section ≥ 1 cảnh, cảnh 2.5–7s", "nhân vật & style nhất quán (style_bible)", "prompt không yêu cầu chữ trong ảnh"]
+
+  - name: assets
+    skill: skills/directors/assets.md
+    by: user                        # chạy lâu: TTS, ảnh AI (~5 phút/ảnh trên M1), nhạc
+    inputs: [scene_plan]
+    outputs: [asset_manifest]
+    gate: true                      # duyệt contact sheet
+    command: "./scripts/assets.sh {job}"
+    review: ["manifest complete", "giọng đọc khớp ước tính ±15%", "ảnh không có chữ lỗi / tay chân dị dạng"]
+
+  - name: edit
+    skill: skills/directors/edit.md
+    by: agent
+    inputs: [script, scene_plan, asset_manifest]
+    outputs: [edit_decisions]
+    gate: false
+    command: "uv run python -m services.media.edit {job}"
+    review: ["không còn cảnh thiếu file", "phụ đề không ngắt giữa cụm từ"]
+
+  - name: compose
+    skill: skills/directors/compose.md
+    by: user                        # render: 1–2 phút trên M1
+    inputs: [edit_decisions]
+    outputs: [render_report]
+    gate: true                      # người dùng xem final.mp4
+    command: "./scripts/render.sh {job}"
+    review: ["render_report.passed", "agent xem ≥ 9 frame rải đều: chữ không lỗi, không ô vuông, highlight đúng"]
+
+  - name: package
+    skill: skills/directors/package.md
+    by: agent
+    inputs: [render_report, script, research_brief]
+    outputs: [captions]
+    gate: false
+    review: ["6 mục sáng tạo theo lời thoại hiện tại (tiêu đề, 5 caption × 3 nền tảng, mô tả YouTube, 5 CTA có 1 câu dẫn phần sau)",
+             "số liệu đúng nghĩa của fact (xuống / nguy cơ / khuyến nghị), không thêm số", "10 hashtag không dấu đọc được mỗi nền tảng",
+             "thông số, checklist nhãn AI + nguồn nhạc, nguồn nghiên cứu: studio tự điền (services/qa/captions.py)"]

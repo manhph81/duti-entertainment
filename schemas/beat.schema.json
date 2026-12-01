@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "beat",
+  "title": "One song of the Tách beat tab: where it came from and the beat made from it (projects/_beat/<id>/beat.json)",
+  "type": "object",
+  "required": ["id", "title", "created_at", "source"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^\\d{8}-\\d{6}-[0-9a-f]{4}$"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 200},
+    "created_at": {"type": "string", "minLength": 10, "maxLength": 30},
+    "source": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"enum": ["upload", "youtube"]},
+        "name": {"type": "string", "maxLength": 200, "description": "upload: the file name as sent"},
+        "file": {"type": "string", "pattern": "^source\\.[a-z0-9]{2,4}$", "description": "the song in this folder (missing: YouTube not fetched yet)"},
+        "video_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{11}$"},
+        "url": {"type": "string", "pattern": "^https://www\\.youtube\\.com/watch\\?v=[A-Za-z0-9_-]{11}$"},
+        "duration_s": {"type": "number", "minimum": 0},
+        "video": {"type": "string", "pattern": "^video\\.mp4$", "description": "the YouTube video itself is in the folder (karaoke)"}
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": ["model", "at", "seconds", "crowd", "denoise"],
+      "additionalProperties": false,
+      "properties": {
+        "model": {"type": "string", "maxLength": 80},
+        "at": {"type": "string", "maxLength": 30},
+        "seconds": {"type": "number", "minimum": 0, "description": "how long the separation took"},
+        "crowd": {"type": "boolean", "description": "applause / crowd removed too"},
+        "denoise": {"type": "boolean", "description": "noise removed too"},
+        "bass_guard_hz": {"type": "integer", "minimum": 0, "maximum": 400}
+      }
+    },
+    "library": {"type": "string", "maxLength": 200, "description": "file name of the beat once copied into the music library"},
+    "karaoke": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"pitch": {"type": "boolean", "description": "score the pitch (false: rap / spoken song — rhythm + completeness only)"}}
+    }
+  }
+}

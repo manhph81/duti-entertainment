@@ -1,0 +1,100 @@
+"""Read side of series (ADR-0018): <data_dir>/_series/<id>/series.json (+ story_bible.json) and
+projects/<job>/series_episode.json.
+
+Moved word for word from services/creative/series.py and services/creative/story.py (AI-film-studio studio/series.py,
+studio/story.py), which re-export these names; creating / planning / approving a series stays there.
+"""
+
+from __future__ import annotations
+
+import functools
+import json
+import re
+import threading
+from pathlib import Path
+
+from libs.platform.platform import data_dir
+
+# Every read-modify-write of a series.json in this process holds LOCK (runner tick, web UI, LINE, series publishing):
+# one lock shared by every service of profile `local` (services/creative/series.py re-exports it, ADR-0018).
+LOCK = threading.RLock()
+
+
+def locked(fn):
+    @functools.wraps(fn)
+    def wrapper(*a, **kw):
+        with LOCK:
+            return fn(*a, **kw)
+    return wrapper
+
+
+CHAT_BLOCK = ("Máy đang ở chế độ Agent chat (không thấy Claude CLI đã đăng nhập hay local-ai-agent) — không có model để tự "
+              "lập kế hoạch: mở series trên web UI → “Lập kế hoạch bằng Agent chat” (prompt để dán vào agent chat), hoặc chọn "
+              "engine Claude / Local-AI cho series (Trạng thái & cấu hình → Engine & model)")
+MUSIC_LIBRARY = "library"          # settings.music: each episode takes a track of the library, cut where it fits
+
+DIR = "_series"
+ID_RE = re.compile(r"^S[0-9]{2,3}$")
+EPISODE_FILE = "series_episode.json"
+MODE = "story"                         # story series (S5): fiction in episodes
+BIBLE = "story_bible.json"
+
+
+def root() -> Path:
+    return data_dir() / DIR
+
+
+def sdir(sid: str) -> Path:
+    if not ID_RE.match(sid or ""):
+        raise ValueError(f"Mã series không hợp lệ: {sid!r}")
+    return root() / sid
+
+
+def load(sid: str) -> dict:
+    f = sdir(sid) / "series.json"
+    if not f.is_file():
+        raise FileNotFoundError(f"Không có series {sid}")
+    return json.loads(f.read_text(encoding="utf-8"))
+
+
+def episode_of(job: str) -> dict | None:
+    """{series, n, total, title, hashtag, episode{…}, prev{job, title, open_loop} | None, next{title, question} | None}."""
+    from libs.platform import artifacts
+    try:
+        return artifacts.store().read_json(job, EPISODE_FILE, default=None)
+    except ValueError:
+        return None
+
+
+def is_story(data: dict) -> bool:
+    return (data.get("settings") or {}).get("mode") == MODE
+
+
+def is_story_job(job: str) -> bool:
+    """The job is an episode of a story series (projects/<job>/series_episode.json says so)."""
+    info = episode_of(job)
+    return bool(info and info.get("mode") == MODE)
+
+
+def bible(sid: str) -> dict | None:
+    f = sdir(sid) / BIBLE
+    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else None
+
+
+# moved from services.creative.outline_file (ADR-0018)
+MAX_FILE_BYTES = 2 * 1024 * 1024
+
+
+class OutlineFileError(ValueError):
+    pass
+
+
+# moved from services.creative.series (ADR-0018)
+OUTLINE_MAX = 6000
+
+
+MODE_LABEL = {"facts": "kiến thức có nguồn", MODE: "truyện nhiều tập"}
+
+
+# moved from services.creative.series_plan (ADR-0018)
+AGENT_ANSWER = "plan_answer.md"          # projects/_series/<id>/ — where the chat agent writes its answer

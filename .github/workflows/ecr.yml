@@ -1,0 +1,38 @@
+name: ecr
+# ADR-0015 §5: push the runtime image to Amazon ECR, tag = full commit SHA. Manual only, behind a GitHub Environment
+# with required reviewers (release gate, README §11). AWS access by OIDC: no static keys in GitHub.
+# Repository variables: AWS_REGION, AWS_ROLE_ARN (per environment), ECR_REPOSITORY (default duti/app).
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "staging | production"
+        required: true
+        default: staging
+        type: choice
+        options: [staging, production]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          platforms: linux/amd64
+          push: true
+          provenance: true
+          sbom: true
+          tags: ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY || 'duti/app' }}:${{ github.sha }}
