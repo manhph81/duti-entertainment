@@ -1,0 +1,336 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "puppet",
+  "title": "A flat 2D puppet: an SVG with named layers the animation switches (library/puppets/<id>/puppet.json)",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "view_box"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "svg",
+        "layers",
+        "defaults",
+        "expressions",
+        "poses"
+      ]
+    },
+    {
+      "required": [
+        "rig"
+      ]
+    }
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_-]{1,40}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "source_sheet": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "the 3D character sheet this flat version follows"
+    },
+    "svg": {
+      "type": "string",
+      "pattern": "^[\\w.-]+\\.svg$"
+    },
+    "view_box": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "height_ratio": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "description": "height on screen / video height"
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#[0-9A-Fa-f]{6}$"
+      }
+    },
+    "layers": {
+      "type": "object",
+      "required": [
+        "eyes",
+        "mouth",
+        "arms"
+      ],
+      "description": "part → its states; the SVG has <g class=\"part part-state\"> for each",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,20}$"
+        },
+        "minItems": 1
+      },
+      "properties": {
+        "mouth": {
+          "type": "array",
+          "contains": {
+            "const": "closed"
+          }
+        },
+        "eyes": {
+          "type": "array",
+          "contains": {
+            "const": "blink"
+          }
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "required": [
+        "eyes",
+        "mouth",
+        "arms"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "expressions": {
+      "type": "object",
+      "required": [
+        "neutral"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eyes": {
+            "type": "string"
+          },
+          "brows": {
+            "type": "string"
+          },
+          "mouth": {
+            "type": "string"
+          },
+          "fx": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "poses": {
+      "type": "object",
+      "required": [
+        "rest"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "art": {
+      "type": "string",
+      "pattern": "^[\\w.-]+\\.svg$",
+      "description": "the character's own art (back / body / head groups) for the kit"
+    },
+    "voice": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "suggested VieNeu voice"
+    },
+    "status": {
+      "enum": ["draft", "approved"],
+      "description": "draft = drawn by a model (studio/tools/puppet_make.py), not used in films until approved"
+    },
+    "tagline": {"type": "string", "maxLength": 120},
+    "species": {"type": "string", "maxLength": 60},
+    "personality": {"type": "array", "items": {"type": "string", "maxLength": 40}, "maxItems": 8},
+    "traits": {"type": "array", "items": {"type": "string", "maxLength": 80}, "maxItems": 8},
+    "rig": {
+      "type": "object",
+      "required": [
+        "face",
+        "arms"
+      ],
+      "additionalProperties": false,
+      "description": "where the kit (studio/puppet_kit.py) draws eyes, brows, mouths, effects and arms",
+      "properties": {
+        "shadow": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "face": {
+          "type": "object",
+          "required": [
+            "eyes",
+            "lid",
+            "mouth"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "eyes": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "eye_r": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "lid": {
+              "type": "string"
+            },
+            "eye_color": {
+              "type": "string"
+            },
+            "highlight": {
+              "type": "string"
+            },
+            "brow_color": {
+              "type": "string"
+            },
+            "brow_y": {
+              "type": "number"
+            },
+            "mouth": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "mouth_scale": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "mouth_color": {
+              "type": "string"
+            },
+            "line_color": {
+              "type": "string"
+            },
+            "tongue": {
+              "type": "string"
+            },
+            "cheeks": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "cheek_color": {
+              "type": "string",
+              "description": "colour of the full cheek pouches (expression stuffed); default: lid"
+            },
+            "temple": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "head_top": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "arms": {
+          "type": "object",
+          "required": [
+            "shoulders",
+            "color"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "shoulders": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "chest": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "length": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "color": {
+              "type": "string"
+            },
+            "paw": {
+              "type": "string"
+            },
+            "outline": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "biscuit",
+  "name": "Biscuit",
+  "description": "Chú chó con trung thành, thân thiện, hay vẫy đuôi — một lời chào ấm áp, cùng kết bạn",
+  "source_sheet": "C:/Users/Administrator/Documents/AI/PROMPT/goc5.jpg",
+  "art": "art.svg",
+  "view_box": [
+    400,
+    480
+  ],
+  "height_ratio": 0.36,
+  "status": "approved",
+  "voice": "Thùy Dung",
+  "palette": {
+    "fur": "#E2A65A",
+    "ears": "#C07F3C",
+    "muzzle": "#F6E3C6",
+    "bandana": "#3D6FB5",
+    "nose": "#2B2220"
+  },
+  "rig": {
+    "face": {
+      "eyes": [
+        [
+          158,
+          156
+        ],
+        [
+          242,
+          156
+        ]
+      ],
+      "eye_r": 22,
+      "lid": "#E2A65A",
+      "eye_color": "#2E211B",
+      "brow_color": "#A86A2C",
+      "mouth": [
+        200,
+        220
+      ],
+      "mouth_scale": 0.9,
+      "tongue": "#F38A9A",
+      "cheeks": [
+        [
+          126,
+          205
+        ],
+        [
+          274,
+          205
+        ]
+      ],
+      "temple": [
+        292,
+        114
+      ],
+      "head_top": [
+        270,
+        44
+      ]
+    },
+    "arms": {
+      "shoulders": [
+        [
+          122,
+          302
+        ],
+        [
+          278,
+          302
+        ]
+      ],
+      "chest": [
+        [
+          182,
+          336
+        ],
+        [
+          218,
+          336
+        ]
+      ],
+      "length": 105,
+      "width": 26,
+      "color": "#E2A65A",
+      "paw": "#F6E3C6"
+    }
+  }
+}

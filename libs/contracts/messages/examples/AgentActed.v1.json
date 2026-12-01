@@ -1,0 +1,13 @@
+{
+  "type": "AgentActed",
+  "version": 1,
+  "id": "9b1c2d3e4f5a46b7c8d9e0f1a2b3c4d5",
+  "at": "2026-12-08T03:10:00.000000Z",
+  "job_id": "0017",
+  "source": "bff",
+  "data": {
+    "by": "agent",
+    "client": "mcp",
+    "action": "feedback"
+  }
+}

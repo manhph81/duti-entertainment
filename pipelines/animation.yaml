@@ -1,0 +1,112 @@
+# Pipeline manifest — hoạt hình rối 2D phẳng (docs/ANIMATION-PLAN.md), tiếng Việt, 9:16 hoặc 16:9, 30–120s.
+#
+# Một job chọn pipeline này bằng brief.pipeline = "animation" (+ brief.cast: các nhân vật rối, brief.aspect):
+#   uv run python -m services.orchestrator.job new "<chủ đề>" --audience "…" --pipeline animation --cast niblet,biscuit
+# Executive producer (skills/meta/executive-producer.md) đọc file này như shorts-viral.yaml: thứ tự stage, artifact vào/ra,
+# cổng duyệt, director skill đọc TRƯỚC khi làm stage, ai làm, lệnh, tiêu chí review.
+# Runner LINE chưa chạy job hoạt hình (services/orchestrator/runner.py `_blocked` → "pipeline"): agent chat / stage.sh / tab UI làm.
+#
+# intake → research → proposal → script (hội thoại) → animation_plan → voices (TTS từng câu theo giọng nhân vật)
+# → compose (services/media/puppet.build) → render (HyperFrames + nhạc nền giảm khi có thoại → final.mp4) → package (caption).
+name: animation
+version: "0.4"
+description: Hoạt hình rối 2D giải mã kiến thức — nhân vật rối nói qua lại, research có nguồn, giọng VieNeu riêng từng nhân vật.
+
+defaults:
+  duration_s: 60
+  budget_usd: 0.00                # mọi bước chạy trên máy (TTS, HyperFrames); model sáng tạo tính riêng
+  max_revisions_per_stage: 3
+  qa_script_min_score: 85
+
+stages:
+  - name: intake
+    skill: skills/directors/intake.md
+    by: agent
+    outputs: [brief]
+    gate: false
+    review: ["brief hợp lệ schema", "pipeline = animation, cast 2–4 nhân vật rối đã duyệt, aspect", "đối tượng cụ thể", "mục tiêu CTA rõ (dùng ở caption, không nói trong thoại)"]
+
+  - name: research
+    skill: skills/directors/research.md
+    by: agent
+    inputs: [brief]
+    outputs: [research_brief]
+    gate: false
+    review: ["≥ 5 fact, mỗi fact có URL nguồn đã mở được", "caveats ghi rõ phạm vi", "≥ 3 góc khác nhau", "có danh sách avoid"]
+
+  - name: proposal
+    skill: skills/directors/proposal.md
+    by: agent
+    inputs: [brief, research_brief]
+    outputs: [proposal]
+    gate: true                      # người dùng chọn góc
+    rules:
+      - "Mỗi concept nói rõ ai hỏi, ai giải thích (nhân vật trong brief.cast) và phông dự kiến"
+      - "Chi phí: model sáng tạo; TTS + HyperFrames chạy trên máy = 0"
+    review: ["3 concept khác nhau thật", "mỗi concept có vai cho từng nhân vật", "chỉ dùng nhân vật / phông có thật"]
+
+  - name: script
+    skill: skills/directors/animation_script.md
+    by: agent
+    inputs: [proposal, research_brief]
+    outputs: [script]
+    gate: true
+    command: "uv run python -m services.orchestrator.job fill {job} && uv run python -m services.qa.qa_script {job}"
+    rules:
+      - "HỘI THOẠI: mỗi section là 1 câu của 1 nhân vật (`who` trong `cast`), có `emotion`, `pose`, có thể có `action`"
+      - "Đây là CẢNH PHIM: nhân vật chỉ nói với nhau, KHÔNG nói với người xem (không các bạn / bình luận / follow / tập sau / cùng tớ giải mã) — lời mời comment chỉ ở caption"
+      - "Câu đầu (kind hook) mở thẳng vào tình huống giữa các nhân vật; câu cuối (kind cta) là câu kết của cảnh giữa các nhân vật. Không cần curiosity beat, không cần 5 hook (hoạt hình không chấm hook)"
+      - "Câu ngắn như thoại thật (1–2 câu con), không nhắc lại điều bạn mình vừa nói; fact lộ ra qua tình huống, không xếp thành bài giảng"
+      - "Qua lại thật: không ai nói quá 3 câu liền; người hỏi hỏi đúng điều người xem đang thắc mắc"
+      - "Mọi con số phải nằm trong research_brief; không dùng câu trong avoid"
+      - "narration viết số bằng chữ (cho TTS); subtitle_text viết số bằng chữ số"
+      - "Thời lượng ước tính trong ±10% so với brief (đã tính cả lúc vào / ra cảnh, khoảng 1,3 s mỗi cảnh)"
+    review: ["qa_script ≥ 85 và 0 lỗi chặn (gồm kiểm tra hội thoại: nhân vật / biểu cảm / tư thế có thật)"]
+
+  - name: animation_plan
+    skill: skills/directors/animation_plan.md
+    by: agent
+    inputs: [script]
+    outputs: [animation]
+    gate: true                      # người dùng xem khung hình trước khi đọc giọng + render
+    command: "uv run python -m services.qa.qa_animation {job}"
+    review: ["qa_animation 0 lỗi chặn", "mỗi câu của script đúng 1 lần, đúng thứ tự, đúng người nói",
+             "phông hợp nội dung, ≤ 4 nhân vật / cảnh, đứng không đè nhau", "thẻ ảnh (nếu có) ghi nguồn http(s)"]
+
+  - name: voices
+    skill: skills/directors/animation_voices.md
+    by: user                        # tải / chạy VieNeu: người dùng chạy (AGENTS.md quy tắc 2)
+    inputs: [script]
+    outputs: [voice]
+    gate: false
+    command: "./scripts/anim.sh voices {job}"
+    review: ["mỗi câu 1 file assets/voice/<id>.wav, đọc bằng giọng của nhân vật nói (timings.json → voices)",
+             "tổng giọng lệch ≤ 15% so với ước tính của script"]
+
+  - name: compose
+    skill: skills/directors/animation_voices.md
+    by: agent
+    inputs: [animation, voice]
+    outputs: [page]
+    gate: false
+    command: "uv run python -m services.media.anim_job compose {job}"
+    review: ["qa_animation 0 lỗi chặn", "agent xem ≥ 6 khung hình (build/anim/index.html?t=…): đúng người nói, miệng mở khi có tiếng"]
+
+  - name: render
+    skill: skills/directors/animation_voices.md
+    by: user                        # render vài phút: người dùng chạy
+    inputs: [page]
+    outputs: [render_report]
+    gate: true                      # người dùng xem final.mp4
+    command: "./scripts/anim.sh job-render {job}"
+    review: ["render_report.passed (khổ, thời lượng ±15%, 30 fps, −14 LUFS, không khung đen / mất tiếng)",
+             "agent xem qa/sheet.jpg: đúng cảnh, đúng nhân vật, phụ đề không lỗi", "nhạc nền nhỏ đi khi có thoại"]
+
+  - name: package
+    skill: skills/directors/package.md
+    by: agent
+    inputs: [render_report, script, research_brief]
+    outputs: [captions]
+    gate: false
+    review: ["6 mục sáng tạo theo lời thoại (tên nhân vật, câu nói thật của tập)", "số liệu đúng nghĩa của fact",
+             "checklist nhãn AI: giọng từng nhân vật + hình hoạt hình + nguồn nhạc (studio tự điền)"]

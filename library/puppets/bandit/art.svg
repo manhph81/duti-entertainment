@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480">
+  <!-- the character's own art, cleaned by services/media/puppet_make.py; eyes, brows, mouths, effects, arms: the kit -->
+  <g id="back">
+    <path d="M110 402 C82 384 70 342 62 308 C54 282 28 286 24 314 C16 364 46 420 116 418 Z" fill="#9B958E"/>
+    <path d="M24 314 C28 286 54 282 62 308 Q43 314 24 314 Z" fill="#3E3D42"/>
+    <path d="M22 336 Q45 328 67 320 Q70 330 73 339 Q48 348 24 358 Q21 347 22 336 Z" fill="#3E3D42"/>
+    <path d="M33 380 Q58 369 83 359 Q87 368 91 377 Q68 387 46 397 Q38 389 33 380 Z" fill="#3E3D42"/>
+  </g><!-- /back -->
+  <g id="body">
+    <ellipse cx="150" cy="444" rx="24" ry="12" fill="#9B958E"/>
+    <ellipse cx="250" cy="444" rx="24" ry="12" fill="#9B958E"/>
+    <ellipse cx="150" cy="456" rx="28" ry="13" fill="#3E3D42"/>
+    <ellipse cx="250" cy="456" rx="28" ry="13" fill="#3E3D42"/>
+    <path d="M200 110 C310 110 350 220 344 320 C338 418 286 458 200 458 C114 458 62 418 56 320 C50 220 90 110 200 110 Z" fill="#9B958E"/>
+    <ellipse cx="200" cy="364" rx="88" ry="82" fill="#DDD4C7"/>
+    <circle cx="338" cy="432" r="28" fill="#EAA234" opacity="0.22"/>
+    <path d="M327 410 Q338 394 349 410" stroke="#3E3D42" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="324" y="451" width="28" height="9" rx="3" fill="#3E3D42"/>
+    <rect x="327" y="418" width="22" height="33" rx="4" fill="#EAA234"/>
+    <ellipse cx="338" cy="435" rx="7" ry="10" fill="#FCE28B"/>
+    <line x1="332" y1="418" x2="332" y2="451" stroke="#3E3D42" stroke-width="2.2"/>
+    <line x1="344" y1="418" x2="344" y2="451" stroke="#3E3D42" stroke-width="2.2"/>
+    <path d="M322 418 Q338 406 354 418 Z" fill="#3E3D42"/>
+    <ellipse cx="338" cy="411" rx="8" ry="4" fill="#545258"/>
+  </g><!-- /body -->
+  <g id="head">
+    <path d="M104 140 Q92 72 134 70 Q162 74 170 116 Z" fill="#9B958E"/>
+    <path d="M114 128 Q108 86 134 84 Q152 86 156 116 Z" fill="#E8D4BE"/>
+    <path d="M296 140 Q308 72 266 70 Q238 74 230 116 Z" fill="#9B958E"/>
+    <path d="M286 128 Q292 86 266 84 Q248 86 244 116 Z" fill="#E8D4BE"/>
+    <path d="M74 196 Q48 214 62 232 Q58 244 84 252 Z" fill="#9B958E"/>
+    <path d="M326 196 Q352 214 338 232 Q342 244 316 252 Z" fill="#9B958E"/>
+    <ellipse cx="116" cy="230" rx="40" ry="28" fill="#DDD4C7"/>
+    <ellipse cx="284" cy="230" rx="40" ry="28" fill="#DDD4C7"/>
+    <path d="M104 182 Q118 142 172 152 Q188 158 194 186 L104 188 Z" fill="#EFE0C6"/>
+    <path d="M296 182 Q282 142 228 152 Q212 158 206 186 L296 188 Z" fill="#EFE0C6"/>
+    <path d="M193 122 Q200 118 207 122 L205 210 L195 210 Z" fill="#3E3D42"/>
+    <ellipse cx="152" cy="196" rx="44" ry="34" fill="#3E3D42" transform="rotate(-10 152 196)"/>
+    <ellipse cx="248" cy="196" rx="44" ry="34" fill="#3E3D42" transform="rotate(10 248 196)"/>
+    <ellipse cx="200" cy="244" rx="50" ry="34" fill="#EFE0C6"/>
+    <ellipse cx="200" cy="218" rx="14" ry="12" fill="#EFE0C6"/>
+    <path d="M187 222 Q200 213 213 222 Q210 234 200 236 Q190 234 187 222 Z" fill="#242225"/>
+    <ellipse cx="195" cy="221" rx="4" ry="2.2" fill="#ffffff" opacity="0.6"/>
+    <ellipse cx="114" cy="240" rx="16" ry="9" fill="#F2A0A0" opacity="0.35"/>
+    <ellipse cx="286" cy="240" rx="16" ry="9" fill="#F2A0A0" opacity="0.35"/>
+  </g><!-- /head -->
+</svg>

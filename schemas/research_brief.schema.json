@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "research_brief",
+  "title": "Sourced facts and angles for one video",
+  "type": "object",
+  "required": ["topic", "researched_at", "facts", "angles", "avoid"],
+  "additionalProperties": false,
+  "properties": {
+    "topic": {"type": "string"},
+    "researched_at": {"type": "string", "format": "date"},
+    "facts": {
+      "type": "array",
+      "description": "≥ 3 facts (see `else` below) — a story episode (`story`) has none",
+      "items": {
+        "type": "object",
+        "required": ["id", "claim_vi", "source", "evidence", "caveats"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^f[0-9]{2}$"},
+          "claim_vi": {"type": "string", "description": "Short claim safe to say on screen"},
+          "detail": {"type": "string"},
+          "numbers": {"type": "array", "items": {"type": "string"}},
+          "evidence": {"enum": ["guideline", "review", "rct", "lab_experiment", "cohort", "animal"]},
+          "sample_size": {"type": "integer", "minimum": 1},
+          "caveats": {"type": "string", "description": "What NOT to over-claim"},
+          "source": {
+            "type": "object",
+            "required": ["citation", "url"],
+            "additionalProperties": false,
+            "properties": {
+              "citation": {"type": "string"},
+              "title": {"type": "string"},
+              "authors": {"type": "string"},
+              "year": {"type": "integer", "minimum": 1},
+              "doi": {"type": "string"},
+              "pmid": {"type": "string"},
+              "url": {"type": "string", "format": "uri"},
+              "extra_urls": {"type": "array", "items": {"type": "string", "format": "uri"}},
+              "status": {"enum": ["VERIFIED", "ACCESS_RESTRICTED", "NOT_FOUND", "UNVERIFIED"]}
+            }
+          },
+          "fit": {"type": "array", "items": {"enum": ["hook", "curiosity", "value", "open_loop", "cta"]}}
+        }
+      }
+    },
+    "angles": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "hook", "fact_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^a[0-9]$"},
+          "title": {"type": "string"},
+          "hook": {"type": "string"},
+          "fact_ids": {"type": "array", "items": {"type": "string"}},
+          "why": {"type": "string"}
+        }
+      }
+    },
+    "avoid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claim", "reason"],
+        "additionalProperties": false,
+        "properties": {"claim": {"type": "string"}, "reason": {"type": "string"}}
+      }
+    },
+    "gaps": {"type": "array", "items": {"type": "string"}},
+    "story": {
+      "type": "object",
+      "description": "Episode of a story series (docs/SERIES-PLAN.md S5): fiction — no facts, the script tells these beats",
+      "required": ["series", "logline", "characters", "beats"],
+      "additionalProperties": false,
+      "properties": {
+        "series": {"type": "string"},
+        "logline": {"type": "string"},
+        "genre": {"type": "string"},
+        "tone": {"type": "string"},
+        "setting": {"type": "string"},
+        "characters": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "role", "look"],
+            "additionalProperties": false,
+            "properties": {"name": {"type": "string"}, "role": {"type": "string"}, "look": {"type": "string"},
+                           "traits": {"type": "string"}, "want": {"type": "string"}, "outfit": {"type": "string"}}
+          }
+        },
+        "beats": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "what happens in this episode, in order"},
+        "chapters": {"type": "array", "minItems": 3, "maxItems": 6, "description": "long single story > 180 s (ADR-0050): beats grouped in chapters",
+                     "items": {"type": "object", "required": ["title", "beats", "question"], "additionalProperties": false,
+                               "properties": {"title": {"type": "string", "minLength": 1}, "beats": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+                                              "question": {"type": "string", "description": "the small question left at the end of the chapter, answered in the next; empty in the last"}}}},
+        "previously": {"type": "array", "items": {"type": "string"}, "description": "earlier episodes, one line each"},
+        "ending": {"type": "string", "description": "only in the last episode"},
+        "question": {"type": "string", "description": "what the viewer wants to know (plan note) — the script must not read it out as its hook"},
+        "recap": {"type": "string", "description": "the plan's link to the episode before — said after the hook, never as the hook"},
+        "rules": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  },
+  "if": {"required": ["story"]},
+  "else": {"properties": {"facts": {"minItems": 3}, "angles": {"items": {"properties": {"fact_ids": {"minItems": 3}}}}}}
+}

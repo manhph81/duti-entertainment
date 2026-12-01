@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ReleasePublished.v1",
+  "title": "ReleasePublished v1 — A draft of a published job became the published version",
+  "type": "object",
+  "required": [
+    "type",
+    "version",
+    "id",
+    "at",
+    "job_id",
+    "source",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "ReleasePublished"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "job_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}$"
+    },
+    "source": {
+      "enum": [
+        "orchestrator",
+        "bff",
+        "edge"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "version",
+        "note"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "version": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

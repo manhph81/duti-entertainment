@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "script",
+  "title": "Narration script, split into timed sections",
+  "type": "object",
+  "required": [
+    "title",
+    "duration_s",
+    "sections"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "duration_s": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "voice_direction": {
+      "type": "string",
+      "description": "Pace, energy, emotion for TTS"
+    },
+    "cast": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "description": "animation dialogue: who is in this episode — every section then has `who`",
+      "items": {
+        "type": "object",
+        "required": ["puppet"],
+        "additionalProperties": false,
+        "properties": {
+          "puppet": {"type": "string", "pattern": "^[a-z0-9_-]{1,40}$"},
+          "role": {"type": "string", "maxLength": 80, "description": "what they do in the talk: người hỏi, người giải thích…"}
+        }
+      }
+    },
+    "hook_options": {
+      "type": "array",
+      "description": "The 5 hooks written for this video, scored by studio/tools/hookscore.py; the best one is the hook section",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "text": {"type": "string", "minLength": 1},
+          "score": {"type": "integer", "minimum": 0, "maximum": 100},
+          "formula": {"type": "string"}
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "start_s",
+          "end_s",
+          "narration"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]+$"
+          },
+          "kind": {
+            "enum": [
+              "hook",
+              "curiosity",
+              "value",
+              "open_loop",
+              "cta"
+            ]
+          },
+          "start_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_s": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "narration": {
+            "type": "string",
+            "minLength": 1
+          },
+          "on_screen_text": {
+            "type": "string"
+          },
+          "curiosity_beat": {
+            "type": "boolean",
+            "default": false
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subtitle_text": {
+            "type": "string",
+            "description": "What to show as subtitles (digits instead of spoken number words). Defaults to narration."
+          },
+          "who": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{1,40}$",
+            "description": "animation dialogue: the puppet saying this line (one of `cast`)"
+          },
+          "emotion": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "animation: the puppet's expression for the line (studio/puppet_kit.EXPRESSIONS)"
+          },
+          "pose": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "animation: arm pose (studio/puppet_kit.POSES)"
+          },
+          "action": {
+            "enum": ["bounce", "hop", "shake", "nod", "lean", "tremble"],
+            "description": "animation: a body move at the start of the line"
+          },
+          "chapter": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "long story (ADR-0050): the chapter of research_brief.story.chapters this section tells"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ApprovalRequested.v1",
+  "title": "ApprovalRequested v1 — The job waits for a person (approve / pick / music…)",
+  "type": "object",
+  "required": [
+    "type",
+    "version",
+    "id",
+    "at",
+    "job_id",
+    "source",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "ApprovalRequested"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "job_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}$"
+    },
+    "source": {
+      "enum": [
+        "orchestrator",
+        "bff",
+        "edge"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "state",
+        "note"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "state": {
+          "const": "waiting_user"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

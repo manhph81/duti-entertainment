@@ -1,0 +1,26 @@
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    strategy:
+      fail-fast: false                      # each OS reports its own result (one failing must not cancel the other)
+      matrix:
+        os: [macos-latest, ubuntu-latest]   # AGENTS.md rule 4.7: green on macOS and Linux (WSL2)
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      # ffmpeg: the studio needs it (make doctor) and media / bff tests render with it
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - if: runner.os == 'macOS'
+        run: brew install ffmpeg
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - uses: actions/setup-node@v4          # apps/app (ADR-0010, PLAN U0): typecheck + lint + Jest + npm audit
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/app/package-lock.json
+      - run: make app-setup
+      - run: make check
+      - run: make parity

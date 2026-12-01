@@ -1,0 +1,88 @@
+{
+  "id": "clop",
+  "name": "Clop",
+  "description": "Chú lừa xám kiên nhẫn, trung thành, thông thái, vui vẻ — bước chân vững, tinh thần nắng ấm",
+  "source_sheet": "C:/Users/Administrator/Documents/AI/PROMPT/goc10.jpg",
+  "art": "art.svg",
+  "view_box": [
+    400,
+    480
+  ],
+  "height_ratio": 0.36,
+  "status": "approved",
+  "voice": "Thiện Minh",
+  "palette": {
+    "fur": "#9C928A",
+    "muzzle": "#EDE6DD",
+    "mane": "#4A3B33",
+    "basket": "#B07A3E",
+    "hooves": "#4E4036"
+  },
+  "rig": {
+    "face": {
+      "eyes": [
+        [
+          164,
+          155
+        ],
+        [
+          236,
+          155
+        ]
+      ],
+      "eye_r": 21,
+      "lid": "#9C928A",
+      "eye_color": "#3B2416",
+      "brow_color": "#4A3B33",
+      "mouth": [
+        200,
+        238
+      ],
+      "mouth_scale": 0.9,
+      "cheeks": [
+        [
+          132,
+          200
+        ],
+        [
+          268,
+          200
+        ]
+      ],
+      "temple": [
+        278,
+        112
+      ],
+      "head_top": [
+        262,
+        36
+      ]
+    },
+    "arms": {
+      "shoulders": [
+        [
+          124,
+          300
+        ],
+        [
+          276,
+          300
+        ]
+      ],
+      "chest": [
+        [
+          182,
+          330
+        ],
+        [
+          218,
+          330
+        ]
+      ],
+      "length": 100,
+      "width": 22,
+      "color": "#9C928A",
+      "paw": "#4E4036"
+    }
+  }
+}

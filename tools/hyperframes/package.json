@@ -1,0 +1,8 @@
+{
+  "name": "studio-hyperframes",
+  "private": true,
+  "description": "HyperFrames pinned for 2D cartoon renders (scripts/anim.sh, Docker stage anim — ADR-0039)",
+  "dependencies": {
+    "hyperframes": "0.10.15"
+  }
+}

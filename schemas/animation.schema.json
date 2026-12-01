@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "animation",
+  "title": "A 2D puppet animation (studio/puppet.py → HyperFrames page): scenes, who says what with which pose, cards, labels",
+  "type": "object",
+  "required": ["scenes"],
+  "additionalProperties": false,
+  "properties": {
+    "title": {"type": "string", "maxLength": 200},
+    "width": {"type": "integer", "minimum": 240, "maximum": 3840},
+    "height": {"type": "integer", "minimum": 240, "maximum": 3840},
+    "scenes": {
+      "type": "array", "minItems": 1, "maxItems": 200,
+      "items": {
+        "type": "object", "required": ["characters", "lines"], "additionalProperties": false,
+        "properties": {
+          "background": {"type": "string", "pattern": "^[a-z0-9_-]{1,40}$"},
+          "label": {"type": "string", "maxLength": 80, "description": "place / time, top left (\"Sussex, nước Anh, thập niên 1820\")"},
+          "lead_in": {"type": "number", "minimum": 0, "maximum": 10},
+          "tail": {"type": "number", "minimum": 0, "maximum": 10},
+          "min_duration_s": {"type": "number", "minimum": 0, "maximum": 600},
+          "characters": {
+            "type": "array", "minItems": 1, "maxItems": 6,
+            "items": {"type": "object", "required": ["puppet"], "additionalProperties": false,
+                      "properties": {"puppet": {"type": "string", "pattern": "^[a-z0-9_-]{1,40}$"},
+                                     "x": {"type": "number", "minimum": 0, "maximum": 1}, "y": {"type": "number", "minimum": 0, "maximum": 1.2},
+                                     "scale": {"type": "number", "exclusiveMinimum": 0, "maximum": 4},
+                                     "facing": {"enum": ["left", "right"]},
+                                     "pose": {"type": "string", "maxLength": 20, "description": "at the start of the scene"},
+                                     "expression": {"type": "string", "maxLength": 20, "description": "at the start of the scene"},
+                                     "enter": {"enum": ["left", "right", "bottom", "fade", "pop"]},
+                                     "enter_at": {"type": "number", "minimum": 0, "description": "seconds after the scene starts"},
+                                     "enter_line": {"type": "integer", "minimum": 0, "description": "arrive just as this line (index) starts; wins over enter_at"},
+                                     "exit": {"enum": ["left", "right", "bottom", "fade", "pop"]},
+                                     "exit_at": {"type": "number", "minimum": 0, "description": "seconds after the scene starts (default: just before it ends)"}}}
+          },
+          "lines": {
+            "type": "array", "minItems": 1, "maxItems": 100,
+            "items": {"type": "object", "required": ["audio"], "additionalProperties": false,
+                      "properties": {"who": {"type": "integer", "minimum": 0}, "audio": {"type": "string", "minLength": 1, "maxLength": 300},
+                                     "section": {"type": "string", "pattern": "^[a-z0-9_-]+$", "description": "the script section this line says (animation pipeline)"},
+                                     "text": {"type": "string", "maxLength": 600}, "pose": {"type": "string", "maxLength": 20},
+                                     "expression": {"type": "string", "maxLength": 20},
+                                     "action": {"enum": ["bounce", "hop", "shake", "nod", "lean", "tremble"]},
+                                     "reactions": {"type": "array", "maxItems": 6, "description": "how the others react to this line",
+                                                   "items": {"type": "object", "required": ["who"], "additionalProperties": false,
+                                                             "properties": {"who": {"type": "integer", "minimum": 0},
+                                                                            "pose": {"type": "string", "maxLength": 20},
+                                                                            "expression": {"type": "string", "maxLength": 20},
+                                                                            "action": {"enum": ["bounce", "hop", "shake", "nod", "lean", "tremble"]},
+                                                                            "at": {"type": "number", "minimum": 0, "maximum": 30}}}},
+                                     "pause_after": {"type": "number", "minimum": 0, "maximum": 10}}}
+          },
+          "cards": {
+            "type": "array", "maxItems": 20,
+            "items": {"type": "object", "required": ["image"], "additionalProperties": false,
+                      "properties": {"image": {"type": "string", "minLength": 1, "maxLength": 300},
+                                     "tag": {"type": "string", "maxLength": 20}, "caption": {"type": "string", "maxLength": 120},
+                                     "credit": {"type": "string", "maxLength": 160},
+                                     "source_url": {"type": "string", "pattern": "^https?://", "maxLength": 500, "description": "where the picture comes from"},
+                                     "at": {"type": "number", "minimum": 0}, "until": {"type": "number", "minimum": 0}}}
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,148 @@
+# Single capability matrix for all deploy profiles (ADR-0011, PLAN G8.1).
+# Profile selected by env DUTI_PROFILE=local|hosted|compose (default: local).
+# compose = `docker compose up` on a studio machine: every capability as `local` (ADR-0044). Like the native studio, a
+# feature whose machine part is missing (no NVIDIA card, local-ai-agent not running) shows and fails with a clear error.
+# Business code never branches on `if profile == ...`; it checks capabilities via libs/platform/capabilities.py.
+
+profiles: [local, hosted, compose]
+
+capabilities:
+  ai.local:
+    label: "AI local (local-ai-agent / Ollama)"
+    description: "Engine local, Lab thử model, giải phóng VRAM, danh sách model Ollama, stage.sh run"
+    profiles:
+      local: true
+      hosted: false
+      compose: true                       # ADR-0044: the machine's local-ai-agent / Ollama (compose.yaml, host.docker.internal)
+    disabled_reason: "Bản hosting không có Ollama / local-ai-agent — chọn engine khác (Agent chat)."
+
+  ops.machine:
+    label: "Thao tác máy studio"
+    description: "check / doctor / wsl_check, tiến trình mồ côi, dán địa chỉ VS Code Ports, run.sh"
+    profiles:
+      local: true
+      hosted: false
+      compose: true                       # ADR-0044: checks / doctor / processes of the container, PROMPT folder mounted from the machine
+    disabled_reason: "Thao tác máy chỉ chạy trên máy studio (./run.sh hoặc docker compose up) — bản hosting tắt."
+
+
+  ai.claude_cli:
+    label: "Claude Code CLI (gói Claude trên máy)"
+    description: "Engine claude chạy qua claude -p đã đăng nhập trên máy local"
+    profiles:
+      local: true
+      hosted: false
+      compose: true                       # ADR-0039 GĐ4: CLI in the image, login once (docs/RUNBOOK.md §0.4)
+    disabled_reason: "Claude CLI chỉ chạy ở máy studio (./run.sh hoặc docker compose up, đăng nhập 1 lần) — trên hosting bật Claude API hoặc dùng Agent chat."
+
+  ai.claude_api:
+    label: "Claude API (có trần ngân sách)"
+    description: "Engine claude gọi Anthropic API (mặc định tắt, chủ studio bật + trần ngân sách — ADR-0013)"
+    profiles:                             # owner: = chủ studio bật trên app (projects/_owner/claude_api.json, G8.6)
+      local: "owner:claude_api"           # chỉ dùng khi máy không có Claude CLI (không tự chuyển CLI → API trả tiền)
+      hosted: "owner:claude_api"
+      compose: "owner:claude_api"
+    disabled_reason: "Claude API đang tắt — chủ studio bật ở Trạng thái → Engine & model, cùng trần ngân sách ngày / tháng."
+
+  ai.chat:
+    label: "Agent chat"
+    description: "Engine chat (agent lane)"
+    profiles:
+      local: true
+      hosted: true
+      compose: true
+    disabled_reason: "Agent chat đang tắt."
+
+  media.cpu:
+    label: "Dựng & render CPU (FFmpeg / Pillow)"
+    description: "edit, compose, overlay, sfx, video QA, cắt nhạc"
+    profiles:
+      local: true
+      hosted: true
+      compose: true
+    disabled_reason: "Bước xử lý media CPU đang tắt."
+
+  media.local_models:
+    label: "Model media trên máy (giọng, phụ đề, beat)"
+    description: "VieNeu-TTS, Whisper, Demucs / audio-separator, giọng game — chạy được bằng CPU; Docker tải gói + model lần đầu dùng vào volume duti-models (ADR-0040)"
+    profiles:
+      local: true
+      hosted: false
+      compose: true
+    disabled_reason: "Model media (giọng VieNeu, Whisper, Demucs) không chạy ở bản hosting — dùng studio local (./run.sh hoặc docker compose up trên máy), hoặc worker local nối vào hosting ở G8.7."
+
+  media.local_worker:
+    label: "Máy local làm worker media"
+    description: "Máy studio chạy python -m services.orchestrator.media_worker --connect <hosting>: nối ra Temporal của hosting, nhận bước giọng / ảnh / nhạc (ADR-0014)"
+    profiles:
+      local: false                        # máy này tự có model media (media.gpu_models)
+      hosted: "worker:media-local"        # bật khi có ít nhất 1 worker đang poll hàng đợi media-local (libs/platform/presence.py)
+      compose: false
+    disabled_reason: "Không có máy local nào đang nối vào hosting — bật worker trên máy: uv run python -m services.orchestrator.media_worker --connect <địa chỉ Temporal>."
+
+  media.gpu_models:
+    label: "Model ảnh / nhạc / LoRA (GPU / MLX)"
+    description: "Ảnh AI (mflux / ComfyUI), nhạc ACE-Step, ảnh mẫu + train LoRA nhân vật, bước asset của video"
+    profiles:
+      local: true
+      hosted: false
+      compose: true                       # ADR-0044: make compose-up adds compose.gpu.yaml when the machine has an NVIDIA card
+    disabled_reason: "Ảnh AI, nhạc AI, LoRA cần GPU của máy studio — bản hosting tắt (dùng worker local ở G8.7 hoặc API trả tiền)."
+
+  auth.trust_machine:
+    label: "Tin người ở máy studio"
+    description: "Trình duyệt trên chính máy studio (127.0.0.1) vào UI / API không cần đăng nhập; từ máy khác: mật khẩu từ xa (+ TOTP nếu đặt)"
+    profiles:
+      local: true
+      hosted: false                       # PLAN G8.4: UI / API public → mọi trình duyệt đăng nhập mật khẩu + TOTP
+      compose: true                       # ADR-0044: Docker trên máy studio = local
+    disabled_reason: "Bản hosting: mọi trình duyệt phải đăng nhập chủ studio (mật khẩu + mã TOTP) — docs/SECURITY.md §4."
+
+  agent.mcp:
+    label: "MCP cho agent"
+    description: "Agent (Claude Code, Codex…) đọc job / trace / QA và tạo job, góp ý, tạm dừng qua MCP server stdio của studio — không duyệt, không đăng (ADR-0051)"
+    profiles:
+      local: true
+      hosted: false                       # stdio on the studio machine only: no MCP over the network
+      compose: true                       # ADR-0044: the MCP server runs natively and calls the gateway on 127.0.0.1:8080
+    disabled_reason: "MCP cho agent chỉ chạy trên máy studio (./run.sh hoặc docker compose up) — bản hosting tắt."
+
+  core.studio:
+    label: "Nghiệp vụ lõi Duti Studio"
+    description: "LINE OA, app API, đăng bài, series, lịch đăng, kênh, thư viện nhạc, kho giọng, game Duti Paint"
+    profiles:
+      local: true
+      hosted: true
+      compose: true
+    disabled_reason: "Tính năng lõi đang tắt."
+
+# Task whitelist (@kind in services/orchestrator/tasks.py) → required capability
+tasks:
+  check: ops.machine
+  doctor: ops.machine
+  wsl_check: ops.machine
+  stage_run: ai.local
+  assets: media.gpu_models
+  render: media.cpu
+  music_use: media.cpu
+  publish: core.studio
+  publish_due: core.studio
+  series_publish: core.studio
+  series_plan: core.studio
+  tts_voices: media.local_models
+  tts_try: media.local_models
+  game_voice: media.local_models
+  beat_install: media.local_models
+  beat_fetch: media.local_models
+  beat_lyrics: media.local_models
+  beat_score: media.local_models
+  beat_split: media.local_models
+  char_preview: media.gpu_models
+  char_dataset: media.gpu_models
+  char_prepare: media.gpu_models
+  char_check: media.gpu_models
+  char_train: media.gpu_models
+  char_export: media.gpu_models
+  anim_character: media.cpu          # Chrome previews; engine claude also needs ai.claude_cli (checked in the task)
+  anim_voices: media.local_models    # VieNeu-TTS
+  anim_render: media.cpu             # HyperFrames (Chrome) + FFmpeg

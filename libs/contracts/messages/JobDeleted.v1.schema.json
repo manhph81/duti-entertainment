@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "JobDeleted.v1",
+  "title": "JobDeleted v1 — A job was forgotten (UI delete: folder to projects/_trash/)",
+  "type": "object",
+  "required": [
+    "type",
+    "version",
+    "id",
+    "at",
+    "job_id",
+    "source",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "JobDeleted"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "job_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}$"
+    },
+    "source": {
+      "enum": [
+        "orchestrator",
+        "bff",
+        "edge"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": true,
+      "properties": {}
+    }
+  }
+}

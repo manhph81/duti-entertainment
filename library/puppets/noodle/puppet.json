@@ -1,0 +1,88 @@
+{
+  "id": "noodle",
+  "name": "Noodle",
+  "description": "Chú thú ăn kiến hiền lành, tò mò, vui vẻ, yêu thiên nhiên — mũi dài, đeo nơ đỏ",
+  "source_sheet": "C:/Users/Administrator/Documents/AI/PROMPT/goc20.jpg",
+  "art": "art.svg",
+  "view_box": [
+    400,
+    480
+  ],
+  "height_ratio": 0.36,
+  "status": "approved",
+  "voice": "Hải Đăng",
+  "palette": {
+    "fur": "#8A6448",
+    "snout": "#B48E70",
+    "stripe": "#2E2622",
+    "bow": "#D7261E",
+    "face": "#C9A98B"
+  },
+  "rig": {
+    "face": {
+      "eyes": [
+        [
+          158,
+          150
+        ],
+        [
+          234,
+          150
+        ]
+      ],
+      "eye_r": 17,
+      "lid": "#C9A98B",
+      "eye_color": "#2A1C14",
+      "brow_color": "#5A4334",
+      "mouth": [
+        265,
+        242
+      ],
+      "mouth_scale": 0.55,
+      "cheeks": [
+        [
+          138,
+          192
+        ],
+        [
+          246,
+          178
+        ]
+      ],
+      "temple": [
+        266,
+        122
+      ],
+      "head_top": [
+        250,
+        66
+      ]
+    },
+    "arms": {
+      "shoulders": [
+        [
+          118,
+          308
+        ],
+        [
+          282,
+          308
+        ]
+      ],
+      "chest": [
+        [
+          168,
+          352
+        ],
+        [
+          240,
+          352
+        ]
+      ],
+      "length": 100,
+      "width": 24,
+      "color": "#8A6448",
+      "paw": "#2E2622"
+    }
+  }
+}

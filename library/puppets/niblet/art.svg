@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480">
+  <!-- Niblet's own art; eyes, brows, mouths, effects and arms come from the kit (services/media/puppet_kit.py) -->
+  <g id="back"></g><!-- /back -->
+  <g id="body">
+    <ellipse cx="148" cy="460" rx="36" ry="14" fill="#F4AFB2"/>
+    <ellipse cx="252" cy="460" rx="36" ry="14" fill="#F4AFB2"/>
+    <path d="M200 112 C318 112 362 226 356 322 C350 420 292 466 200 466 C108 466 50 420 44 322 C38 226 82 112 200 112 Z" fill="#C98A4B"/>
+    <path d="M200 120 C300 120 340 210 344 290" stroke="#DDA266" stroke-width="10" fill="none" stroke-linecap="round" opacity=".55"/>
+    <path d="M200 262 C282 262 316 326 311 384 C306 442 262 463 200 463 C138 463 94 442 89 384 C84 326 118 262 200 262 Z" fill="#F1E4D2"/>
+    <path d="M96 214 L300 384" stroke="#6E4326" stroke-width="10" stroke-linecap="round"/>
+    <rect x="258" y="360" width="84" height="64" rx="13" fill="#7A4A2B"/>
+    <path d="M258 378 Q300 404 342 378 L342 372 Q342 360 330 360 L270 360 Q258 360 258 372 Z" fill="#5E3820"/>
+    <ellipse cx="300" cy="392" rx="9" ry="15" fill="#2E2A26"/>
+    <path d="M300 378 L300 406 M295 381 L295 403 M305 381 L305 403" stroke="#E8DCC4" stroke-width="2"/>
+  </g><!-- /body -->
+  <g id="head">
+    <circle cx="116" cy="126" r="38" fill="#C98A4B"/><circle cx="116" cy="126" r="22" fill="#F4AFB2"/>
+    <circle cx="284" cy="126" r="38" fill="#C98A4B"/><circle cx="284" cy="126" r="22" fill="#F4AFB2"/>
+    <path d="M84 246 C90 200 140 190 200 192 C260 190 310 200 316 246 C320 292 270 320 200 320 C130 320 80 292 84 246 Z" fill="#F1E4D2"/>
+    <ellipse cx="112" cy="264" rx="24" ry="14" fill="#F4AFB2" opacity=".75"/>
+    <ellipse cx="288" cy="264" rx="24" ry="14" fill="#F4AFB2" opacity=".75"/>
+    <path d="M189 238 Q200 231 211 238 Q206 249 200 250 Q194 249 189 238 Z" fill="#EE9CA3"/>
+  </g><!-- /head -->
+</svg>

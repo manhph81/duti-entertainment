@@ -1,0 +1,89 @@
+{
+  "id": "summit",
+  "name": "Summit",
+  "description": "Chú dê núi nhỏ có giấc mơ cao, nhanh nhẹn, lạc quan — lông trắng xù, khăn quàng cam",
+  "source_sheet": "C:/Users/Administrator/Documents/AI/PROMPT/goc30.jpg",
+  "art": "art.svg",
+  "view_box": [
+    400,
+    480
+  ],
+  "height_ratio": 0.36,
+  "status": "approved",
+  "voice": "Mai Anh",
+  "palette": {
+    "fur": "#F5F2EC",
+    "scarf": "#E8742A",
+    "horns": "#A8A29A",
+    "eyes": "#2E6872",
+    "hooves": "#6B6560"
+  },
+  "rig": {
+    "face": {
+      "eyes": [
+        [
+          152,
+          190
+        ],
+        [
+          248,
+          190
+        ]
+      ],
+      "eye_r": 24,
+      "lid": "#F5F2EC",
+      "eye_color": "#2E6872",
+      "brow_color": "#A8A29A",
+      "mouth": [
+        200,
+        244
+      ],
+      "mouth_scale": 0.85,
+      "cheeks": [
+        [
+          116,
+          230
+        ],
+        [
+          284,
+          230
+        ]
+      ],
+      "temple": [
+        308,
+        146
+      ],
+      "head_top": [
+        288,
+        76
+      ]
+    },
+    "arms": {
+      "shoulders": [
+        [
+          106,
+          304
+        ],
+        [
+          294,
+          304
+        ]
+      ],
+      "chest": [
+        [
+          176,
+          338
+        ],
+        [
+          224,
+          338
+        ]
+      ],
+      "length": 105,
+      "width": 24,
+      "color": "#F5F2EC",
+      "paw": "#6B6560",
+      "outline": "#D3CABC"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480">
+  <!-- Noodle's own art; eyes, brows, mouths, effects and arms come from the kit (services/media/puppet_kit.py) -->
+  <g id="back"><path d="M294 430 Q392 428 386 340 Q382 254 334 248 Q356 312 294 342 Z" fill="#6E4F3A"/>
+      <path d="M324 278 Q352 316 332 372 M348 286 Q370 332 354 396" stroke="#8C6A52" stroke-width="5" fill="none" stroke-linecap="round"/></g><!-- /back -->
+  <g id="body"><ellipse cx="158" cy="455" rx="30" ry="13" fill="#2E2622"/><ellipse cx="242" cy="455" rx="30" ry="13" fill="#2E2622"/>
+      <ellipse cx="200" cy="342" rx="95" ry="112" fill="#8A6448"/>
+      <ellipse cx="200" cy="378" rx="60" ry="72" fill="#E6D3B8"/>
+      <path d="M108 294 L148 284 L262 406 L234 420 Z" fill="#2E2622"/>
+      <path d="M150 284 L264 406" stroke="#F1E6D6" stroke-width="5"/><path d="M106 296 L232 422" stroke="#F1E6D6" stroke-width="5"/>
+      <path d="M172 256 L200 268 L172 282 Z M228 256 L200 268 L228 282 Z" fill="#D7261E"/><circle cx="200" cy="268" r="8" fill="#B01C16"/></g><!-- /body -->
+  <g id="head"><circle cx="134" cy="108" r="17" fill="#7A5A44"/><circle cx="134" cy="108" r="9" fill="#C99C86"/>
+      <circle cx="260" cy="106" r="17" fill="#7A5A44"/><circle cx="260" cy="106" r="9" fill="#C99C86"/>
+      <ellipse cx="196" cy="162" rx="84" ry="76" fill="#9A7457"/>
+      <ellipse cx="196" cy="168" rx="62" ry="54" fill="#C9A98B"/>
+      <path d="M180 176 Q230 184 278 220 Q294 234 282 249 Q262 260 226 248 Q194 238 178 218 Z" fill="#B48E70"/>
+      <path d="M220 198 Q229 208 225 217 M246 210 Q254 218 251 226" stroke="#9E7A5E" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="282" cy="231" rx="11" ry="9" fill="#2B2320" transform="rotate(32 282 231)"/><ellipse cx="279" cy="227" rx="3.5" ry="2.5" fill="#ffffff" opacity=".6"/></g><!-- /head -->
+</svg>
