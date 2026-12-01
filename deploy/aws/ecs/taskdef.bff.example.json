@@ -1,0 +1,49 @@
+{
+  "family": "duti-staging-bff",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "runtimePlatform": { "cpuArchitecture": "X86_64", "operatingSystemFamily": "LINUX" },
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::${ACCOUNT_ID}:role/duti-staging-bff-execution",
+  "taskRoleArn": "arn:aws:iam::${ACCOUNT_ID}:role/duti-staging-bff-task",
+  "containerDefinitions": [
+    {
+      "name": "bff",
+      "image": "${ACCOUNT_ID}.dkr.ecr.${REGION}.amazonaws.com/duti/app:${GIT_SHA}",
+      "essential": true,
+      "command": ["python", "-m", "services.bff"],
+      "user": "10001:10001",
+      "readonlyRootFilesystem": true,
+      "portMappings": [{ "containerPort": 8080, "protocol": "tcp", "name": "bff" }],
+      "environment": [
+        { "name": "DUTI_PROFILE", "value": "hosted" },
+        { "name": "TEMPORAL_NAMESPACE", "value": "duti-staging.${TEMPORAL_ACCOUNT}" },
+        { "name": "DUTI_PUBLIC_APP_URL", "value": "https://app.${DOMAIN}" }
+      ],
+      "secrets": [
+        { "name": "DATABASE_URL", "valueFrom": "arn:aws:secretsmanager:${REGION}:${ACCOUNT_ID}:secret:duti/staging/bff/database_url" },
+        { "name": "TEMPORAL_API_KEY", "valueFrom": "arn:aws:secretsmanager:${REGION}:${ACCOUNT_ID}:secret:duti/staging/temporal_api_key" },
+        { "name": "DUTI_SESSION_KEY", "valueFrom": "arn:aws:secretsmanager:${REGION}:${ACCOUNT_ID}:secret:duti/staging/session_key" }
+      ],
+      "mountPoints": [{ "sourceVolume": "tmp", "containerPath": "/tmp", "readOnly": false }],
+      "healthCheck": {
+        "command": ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"],
+        "interval": 15,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 20
+      },
+      "stopTimeout": 120,
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/duti/staging/bff",
+          "awslogs-region": "${REGION}",
+          "awslogs-stream-prefix": "bff"
+        }
+      }
+    }
+  ],
+  "volumes": [{ "name": "tmp" }]
+}

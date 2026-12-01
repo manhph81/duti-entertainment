@@ -1,0 +1,50 @@
+# Never in an image (ADR-0015, AGENTS.md rule 8): secrets, git history, job data, models, local caches.
+.git
+# a nested checkout / copy of a repo inside the context (its own .git = history) — any depth
+**/.git
+.env
+.env.*
+# any depth too (apps/app/.env of Expo, a tool's own .env): .gitignore hides them from git, not from the build context
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+..env.lock
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.temporal
+.compose
+backups
+projects
+# job 0001 + the G0.3 golden recorded on this machine (gitignored, job data): the golden tests skip without them, as
+# in CI — with them, the image replayed against a machine recording without the source / character pictures
+tests/golden/0001
+tests/golden/api
+models
+.cache
+# any depth: apps/app/node_modules + dist + .expo (made by `make app-setup` / `app-web` on the host) changed the context
+# of the `web` stage at every build → `npm ci` + `export:web` ran again (ADR-0037 follow-up, 2026-12-07)
+**/node_modules
+**/dist
+**/.expo
+out
+# game voice made on the machine (gitignored too): the compose stack mounts apps/game/games over it
+apps/game/games/*/voice/*.mp3
+apps/game/games/*/voice/manifest.js
+library/music/*
+!library/music/README.md
+library/sfx/*
+!library/sfx/README.md
+library/characters/*/dataset
+library/characters/*/lora
+library/characters/*/*.jpg
+library/characters/*/*.jpeg
+library/characters/*/*.webp
+deploy/aws/terraform/.terraform
+deploy/aws/terraform/*.tfstate*
+**/*.log
+**/.DS_Store
+config/studio.local.yaml
+config/.studio.local.yaml.*

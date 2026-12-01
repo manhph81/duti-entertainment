@@ -1,0 +1,8 @@
+{
+  "name": "studio-claude-code",
+  "private": true,
+  "description": "Claude Code CLI pinned for the engine claude in Docker (Dockerfile stage claude — ADR-0039 GĐ4)",
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.337"
+  }
+}

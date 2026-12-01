@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dub_lines",
+  "title": "story-dub lines: where each section of script.json sits in story.md and the pause after it (ADR-0059)",
+  "type": "object",
+  "required": ["story_sha", "lines"],
+  "additionalProperties": false,
+  "properties": {
+    "story_sha": {"type": "string", "pattern": "^[0-9a-f]{64}$",
+                  "description": "sha256 of story.md the lines were made from — another story = lines made again"},
+    "script_sha": {"type": "string", "pattern": "^[0-9a-f]{64}$",
+                   "description": "sha256 of script.json as the lines step wrote it — differs = edited by a person (kept)"},
+    "lines": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "para", "syllables", "pause_after_s"], "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^p[0-9]{2,3}-[0-9]{2,3}$"},
+          "para": {"type": "integer", "minimum": 1},
+          "syllables": {"type": "integer", "minimum": 1},
+          "pause_after_s": {"type": "number", "minimum": 0, "maximum": 5}
+        }
+      }
+    }
+  }
+}

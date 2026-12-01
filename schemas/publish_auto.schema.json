@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "publish_auto.schema.json",
+  "title": "projects/<job>/publish_auto.json — tự đăng chọn lúc tạo video (ADR-0036)",
+  "type": "object",
+  "required": ["enabled", "enabled_by", "source", "enabled_at", "platforms", "privacy", "at", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "enabled": {"type": "boolean"},
+    "enabled_by": {"const": "human", "description": "chỉ người tick trên app — LINE / agent / runner không bật được"},
+    "source": {"const": "app"},
+    "enabled_at": {"type": "string", "format": "date-time"},
+    "platforms": {
+      "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true,
+      "items": {"enum": ["youtube", "facebook", "tiktok"]}
+    },
+    "privacy": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "youtube": {"enum": ["private", "unlisted", "public"]},
+        "tiktok": {"enum": ["PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR", "SELF_ONLY"]}
+      }
+    },
+    "at": {"type": ["string", "null"], "maxLength": 40, "description": "giờ hẹn như hộp Đăng bài gửi (YYYY-MM-DDTHH:mm); null = đăng ngay khi duyệt"},
+    "state": {
+      "enum": ["waiting", "awaiting_approval", "started", "blocked", "off"],
+      "description": "waiting = job chưa xong · awaiting_approval = xong, chờ người bấm Duyệt & đăng · started = đã giao tác vụ publish · blocked = kiểm tra trước khi đăng chưa đạt · off = đã tắt"
+    },
+    "approved_by": {"enum": ["human", null]},
+    "approved_at": {"type": ["string", "null"]},
+    "note": {"type": ["string", "null"], "maxLength": 1000},
+    "task": {"type": ["integer", "string", "null"]}
+  }
+}

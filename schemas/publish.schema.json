@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "publish.schema.json",
+  "title": "projects/<job>/publish.json — mọi lần đăng của job (docs/PUBLISH-PLAN.md §3.3)",
+  "type": "object",
+  "required": ["posts"],
+  "additionalProperties": false,
+  "properties": {
+    "posts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "platform", "release", "state", "at", "by"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^p[0-9a-f]{8}$"},
+          "platform": {"enum": ["youtube", "facebook", "tiktok"]},
+          "release": {"type": ["integer", "null"], "minimum": 1, "description": "bản phát hành đã đăng (studio/releases.py)"},
+          "state": {
+            "enum": ["uploading", "processing", "scheduled", "inbox", "published", "failed", "cancelled"],
+            "description": "inbox = đã vào hộp nháp TikTok, chờ người bấm đăng trong app"
+          },
+          "remote_id": {"type": ["string", "null"], "maxLength": 200},
+          "url": {"type": ["string", "null"], "pattern": "^https://"},
+          "privacy": {"type": ["string", "null"], "maxLength": 40},
+          "caption": {"type": ["integer", "null"], "minimum": 1, "maximum": 5},
+          "title": {"type": "string", "maxLength": 300},
+          "text": {"type": "string", "maxLength": 6000},
+          "edited": {"type": "boolean", "description": "nội dung đã được sửa tay trước khi đăng"},
+          "ai_label": {"type": "boolean"},
+          "made_for_kids": {"type": "boolean", "description": "youtube: đã khai Dành cho trẻ em (kênh made_for_kids, ADR-0053 K5)"},
+          "publish_at": {"type": ["string", "null"], "format": "date-time"},
+          "at": {"type": "string", "format": "date-time"},
+          "updated": {"type": "string", "format": "date-time"},
+          "by": {"type": "string", "pattern": "^(human|series:S[0-9]{2,3})$"},
+          "again": {"type": "boolean", "description": "người dùng chủ động đăng lại cùng bản lên cùng nền tảng"},
+          "upload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "session": {"type": ["string", "null"], "maxLength": 2000},
+              "offset": {"type": "integer", "minimum": 0},
+              "size": {"type": "integer", "minimum": 0}
+            }
+          },
+          "thumbnail": {"type": ["string", "null"], "maxLength": 40, "description": "youtube: scene whose picture is the thumbnail"},
+          "thumbnail_set": {"type": "boolean", "description": "youtube: thumbnails.set done"},
+          "thumbnail_tries": {"type": "integer", "minimum": 0, "description": "youtube: thumbnails.set attempts that failed"},
+          "thumbnail_retry_at": {"type": ["string", "null"], "format": "date-time", "description": "youtube: when the gateway tries the thumbnail again (after a 429 / 5xx)"},
+          "playlist": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "description": "youtube: the playlist the video goes into (id null until a new one is created)",
+            "properties": {
+              "id": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9_-]{10,64}$"},
+              "title": {"type": "string", "maxLength": 200},
+              "new": {"type": "boolean"},
+              "added": {"type": "boolean"}
+            }
+          },
+          "error": {"type": ["string", "null"], "maxLength": 2000},
+          "note": {"type": ["string", "null"], "maxLength": 500, "description": "điều đáng biết, không phải lỗi (vd YouTube giữ riêng tư)"},
+          "account": {"type": "object", "additionalProperties": false,
+                      "description": "the account it was posted with (docs/CHANNEL-PLAN.md P3): channel = its own account, null = the studio's",
+                      "properties": {"channel": {"type": ["string", "null"], "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$"},
+                                     "name": {"type": "string", "maxLength": 200}}}
+        }
+      }
+    }
+  }
+}

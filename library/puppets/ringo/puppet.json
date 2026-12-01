@@ -1,0 +1,103 @@
+{
+  "id": "ringo",
+  "name": "Ringo",
+  "tagline": "Đuôi vằn táo bạo / Tâm hồn rực rỡ",
+  "species": "vượn cáo đuôi vòng",
+  "personality": [
+    "năng động",
+    "hòa đồng",
+    "tò mò",
+    "luôn vui vẻ"
+  ],
+  "traits": [
+    "đuôi khoang đen trắng dài",
+    "mặt trắng, quầng mắt đen",
+    "mắt cam",
+    "mặt dây chuyền mặt trời"
+  ],
+  "description": "Chú vượn cáo đuôi vòng ở rừng khô Madagascar, biến mỗi nhánh cây thành một chuyến phiêu lưu — đuôi khoang, đeo dây mặt trời",
+  "palette": {
+    "fur": "#8F8C88",
+    "face": "#F2F0EC",
+    "patch": "#2B2A29",
+    "eyes": "#E39A2B",
+    "pendant": "#F2B33A"
+  },
+  "rig": {
+    "face": {
+      "eyes": [
+        [
+          160,
+          164
+        ],
+        [
+          240,
+          164
+        ]
+      ],
+      "eye_r": 22,
+      "lid": "#2B2A29",
+      "eye_color": "#E39A2B",
+      "brow_color": "#5E5B57",
+      "mouth": [
+        200,
+        236
+      ],
+      "mouth_scale": 0.85,
+      "cheeks": [
+        [
+          136,
+          208
+        ],
+        [
+          264,
+          208
+        ]
+      ],
+      "temple": [
+        284,
+        122
+      ],
+      "head_top": [
+        272,
+        66
+      ]
+    },
+    "arms": {
+      "shoulders": [
+        [
+          126,
+          300
+        ],
+        [
+          274,
+          300
+        ]
+      ],
+      "chest": [
+        [
+          182,
+          336
+        ],
+        [
+          218,
+          336
+        ]
+      ],
+      "length": 108,
+      "width": 20,
+      "color": "#8F8C88",
+      "paw": "#3A3836"
+    }
+  },
+  "art": "art.svg",
+  "view_box": [
+    400,
+    480
+  ],
+  "status": "approved",
+  "source_sheet": "/mnt/c/Users/Administrator/Documents/AI/PROMPT/goc2.jpg",
+  "height_ratio": 0.36,
+  "voice": "Minh Triết",
+  "voice_en": "bm_george"
+}

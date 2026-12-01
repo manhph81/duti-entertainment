@@ -1,0 +1,105 @@
+{
+  "id": "bandit",
+  "name": "Bandit",
+  "tagline": "Tinh nghịch lúc nửa đêm / Tử tế khi bình minh",
+  "species": "gấu mèo Bắc Mỹ",
+  "personality": [
+    "tò mò",
+    "thông minh",
+    "tháo vát",
+    "hiền lành"
+  ],
+  "traits": [
+    "mặt nạ xám than",
+    "đuôi khoen sọc",
+    "đèn lồng vàng",
+    "mõm màu kem"
+  ],
+  "description": "Chú gấu mèo Bắc Mỹ tò mò và hiền lành, mang đèn lồng vàng lang thang trong rừng đêm giúp các bạn thú lạc đường tìm về nhà.",
+  "source_sheet": "/mnt/c/Users/Administrator/Documents/AI/PROMPT/goc3.jpg",
+  "art": "art.svg",
+  "view_box": [
+    400,
+    480
+  ],
+  "height_ratio": 0.36,
+  "status": "approved",
+  "voice": "Thanh Bình",
+  "voice_en": "am_puck",
+  "palette": {
+    "fur": "#9B958E",
+    "belly": "#DDD4C7",
+    "mask": "#3E3D42",
+    "muzzle": "#EFE0C6",
+    "eyes": "#8C471E",
+    "lantern": "#EAA234"
+  },
+  "rig": {
+    "face": {
+      "eyes": [
+        [
+          152,
+          196
+        ],
+        [
+          248,
+          196
+        ]
+      ],
+      "eye_r": 24,
+      "lid": "#3E3D42",
+      "eye_color": "#8C471E",
+      "brow_color": "#2B2A2E",
+      "mouth": [
+        200,
+        246
+      ],
+      "mouth_scale": 0.85,
+      "tongue": "#E87A88",
+      "cheeks": [
+        [
+          114,
+          240
+        ],
+        [
+          286,
+          240
+        ]
+      ],
+      "temple": [
+        312,
+        146
+      ],
+      "head_top": [
+        292,
+        82
+      ]
+    },
+    "arms": {
+      "shoulders": [
+        [
+          108,
+          304
+        ],
+        [
+          292,
+          304
+        ]
+      ],
+      "chest": [
+        [
+          176,
+          336
+        ],
+        [
+          224,
+          336
+        ]
+      ],
+      "length": 105,
+      "width": 24,
+      "color": "#9B958E",
+      "paw": "#3E3D42"
+    }
+  }
+}

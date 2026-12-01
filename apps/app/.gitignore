@@ -1,0 +1,28 @@
+node_modules/
+.expo/
+dist/
+expo-env.d.ts
+*.tsbuildinfo
+ios/
+android/
+
+# EAS build / signing (PLAN U4): keys and store credentials stay with EAS or the owner's machine, never in git
+credentials.json
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+google-services.json
+GoogleService-Info.plist
+# build outputs of `eas build --local`
+*.apk
+*.aab
+*.ipa
+
+# Playwright (make app-e2e): reports and traces of a run
+test-results/
+e2e-report/
+playwright/.cache/

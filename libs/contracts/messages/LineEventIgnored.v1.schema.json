@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "LineEventIgnored.v1",
+  "title": "LineEventIgnored v1 — A LINE webhook event was dropped (not the owner / delivered twice)",
+  "type": "object",
+  "required": [
+    "type",
+    "version",
+    "id",
+    "at",
+    "job_id",
+    "source",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "LineEventIgnored"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "job_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}$"
+    },
+    "source": {
+      "enum": [
+        "orchestrator",
+        "bff",
+        "edge"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "why",
+        "ref"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "why": {
+          "enum": [
+            "ignored_user",
+            "duplicate_event"
+          ]
+        },
+        "ref": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

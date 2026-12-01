@@ -1,0 +1,34 @@
+# Service processes (ADR-0024, PLAN G5). A port listed in `remote` runs as its own process
+# (python -m services.<tên>.serve), started and watched by the gateway (./run.sh); the others stay in-process.
+# Rollback of one service: remove it from the list (or DUTI_SERVICES_REMOTE=... in .env; empty = none) and restart.
+remote: [catalog, notify, qa, publish, creative, beat, media]   # G5.1–5.7 (2026-12-01); creative back 2026-12-02 (ADR-0029)
+# Served by the gateway itself on an internal 127.0.0.1 socket, for the children: the gateway IS edge (ADR-0025) and
+# orchestrator (ADR-0028: one gpu-lock for every process, every state write by orchestrator).
+gateway: [edge, orchestrator]
+
+# Seconds a call may take before the caller gives up (ServiceUnavailable). "<service>.<method>" overrides `default`.
+timeout_s:
+  default: 30
+  catalog.music_suggest: 600     # decodes the whole track (ffmpeg)
+  catalog.music_preview: 600     # encodes a preview (ffmpeg)
+  qa.links_save: 600             # asks every source link (network)
+  qa.links_research_issues: 600
+  qa.video_checks: 600           # ffprobe / ffmpeg on the rendered video
+  qa.video_contact_sheet: 600
+  publish.disconnect: 120        # a person waits; inside, publish's own short interactive timeouts (ADR-0026)
+  publish.youtube_playlists: 120
+  publish.cancel_now: 120
+  publish.reschedule_now: 120
+  publish.refresh_all: 120
+  publish.preflight_check: 120
+  publish.connect_start: 120
+  publish.connect_finish: 120
+  creative.series_plan: 1800     # plans a whole series with the model (ADR-0027); calls with timeout_s / budget_s: that + 60 s
+  creative.story_scene_image: 1800
+  beat.beat_add_file: 300        # probes / converts the upload (ffprobe / ffmpeg)
+  beat.beat_add_link: 300        # reads the video page
+  beat.beat_add_take: 300
+  beat.beat_to_library: 300
+  media.character_attach: 120    # copies a character preset into the job
+  media.voice_choose: 120
+  orchestrator.job_fill: 300     # fills a job's plan

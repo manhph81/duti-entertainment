@@ -1,0 +1,64 @@
+# Pipeline manifest — lồng nhạc + chạy lyric trên nền video hoặc ảnh (ADR-0065).
+#
+# Một job chọn pipeline này bằng brief.pipeline = "music-lyric" (+ brief.music_lyric).
+# Lời bài hát (tuỳ chọn) nằm ở projects/<job>/lyrics.txt (hoặc file .lrc / tự tách từ nhạc bằng Whisper).
+#
+# source (chuẩn bị nền video/ảnh + file nhạc) -> align (khớp lời & thời điểm từng từ)
+# -> render (nền ảnh/video + tối nền + ASS lyric preset + audio -14 LUFS -> final.mp4) -> package (caption).
+name: music-lyric
+version: "0.1"
+description: Lồng nhạc có lời lên nền video hoặc ảnh tĩnh, hiển thị lyric chạy theo nhiều mẫu (ADR-0065).
+
+gates: [align]
+
+defaults:
+  duration_s: 180
+  budget_usd: 0.00
+  max_revisions_per_stage: 3
+
+stages:
+  - name: source
+    skill: skills/directors/music_lyric.md
+    by: agent
+    inputs: [brief]
+    outputs: [source]
+    gate: false
+    command: "uv run python -m services.media.music_lyric source {job}"
+    tool:
+      argv: ["uv", "run", "python", "-m", "services.media.music_lyric", "source"]
+      artifacts: {ml_source: source.json}
+    review: ["source.json hợp lệ", "có file nền (video hoặc ảnh) và file nhạc assets/source/audio.*"]
+
+  - name: align
+    skill: skills/directors/music_lyric.md
+    by: agent
+    inputs: [brief, source]
+    outputs: [words]
+    gate: true
+    command: "uv run python -m services.media.music_lyric align {job}"
+    tool:
+      argv: ["uv", "run", "python", "-m", "services.media.music_lyric", "align"]
+      gpu: whisper
+      artifacts: {words: assets/voice/words.json}
+    review: ["assets/voice/words.json có danh sách câu và từng từ với thời điểm start/end"]
+
+  - name: render
+    skill: skills/directors/music_lyric.md
+    by: user
+    inputs: [source, words]
+    outputs: [render_report]
+    gate: true
+    command: "uv run python -m services.media.music_lyric render {job}"
+    tool:
+      argv: ["uv", "run", "python", "-m", "services.media.music_lyric", "render"]
+      native: {task: music_lyric_render, program: uv, made: video}
+      video: true
+    review: ["render_report.passed (khổ theo brief.aspect, 30 fps, -14 LUFS, lyric ASS đốt rõ nét)"]
+
+  - name: package
+    skill: skills/directors/package.md
+    by: agent
+    inputs: [render_report]
+    outputs: [captions]
+    gate: false
+    review: ["caption phù hợp nội dung bài nhạc", "ghi nguồn nhạc/video nếu có", "checklist nhãn bản quyền"]

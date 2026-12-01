@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "duti-studio": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--group", "agent", "python", "-m", "services.bff.mcp"],
+      "env": {}
+    }
+  }
+}

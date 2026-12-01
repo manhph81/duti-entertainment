@@ -1,0 +1,51 @@
+{
+  "name": "Trẻ em",
+  "audience": "Một bà mẹ 29 tuổi ở thành phố, con đầu lòng 2–5 tuổi, đi làm cả ngày, tối về hay gặp cảnh con ăn vạ, chống đối, không chịu chia sẻ; lướt TikTok lúc con ngủ để hiểu vì sao con như vậy và cần 1 việc làm được ngay tối nay — muốn khoa học nhưng dễ hiểu, không muốn bị phán xét là nuôi con sai",
+  "voice": {
+    "tone": "Ấm, thấu hiểu, như một người bạn hiểu tâm lý trẻ ngồi kể; khoa học nhưng nói bằng lời thường; mở bằng một cảnh quen trong nhà; không giảng đạo lý, không hù dọa, không đổ lỗi cho bố mẹ",
+    "words_use": [
+      "đó không phải hư, mà là con đang lớn",
+      "thử ngay tối nay",
+      "nhà mình"
+    ],
+    "words_never": [
+      "con hư",
+      "trẻ hư",
+      "bế nhiều sinh hư",
+      "cực kỳ",
+      "thần kỳ",
+      "chấn động",
+      "không thể tin được",
+      "qua tuổi này là hết",
+      "hết cơ hội",
+      "Sự thật thứ nhất",
+      "hãy xem đến cuối",
+      "và đó mới là",
+      "cảm ơn bạn đã theo dõi video này"
+    ],
+    "never_claim": [
+      "chẩn đoán hay lời khuyên y tế cá nhân (tự kỷ, ADHD, chậm nói — cần gặp bác sĩ / chuyên gia)",
+      "mốc phát triển là chuẩn mọi trẻ phải đạt đúng tuổi",
+      "một mẹo làm con hết ăn vạ ngay / chắc chắn hiệu quả",
+      "con bị tổn thương vĩnh viễn hay lỡ mất cơ hội vì bố mẹ làm sai",
+      "kết quả của một nghiên cứu là đúng với mọi đứa trẻ"
+    ],
+    "cta": "Hỏi bố mẹ 1 câu về chính nhà mình (con mấy tuổi, hay ăn vạ lúc nào, đã thử cách gì), rồi mời follow để xem phần sau"
+  },
+  "visual": {
+    "look": "warm cinematic photoreal, vertical 9:16, cozy Vietnamese family home, soft palette of cream, honey amber and muted sage green with deep teal shadows, gentle window light, toddler and parent at child eye level, shallow depth of field, subtle film grain, no text, no letters, no watermark",
+    "palette": "kem #F5EBDD · hổ phách mật ong #E8A33D · xanh sage #8FA68E · xanh teal đậm #1F4E5A"
+  },
+  "tts_voice": null,
+  "hashtags": [
+    "#tamlytre",
+    "#nuoicon"
+  ],
+  "notes": "Mở bằng 1 cảnh cụ thể trong nhà (ăn vạ ở siêu thị, giành đồ chơi, không chịu mặc áo) rồi mới giải thích não / tâm lý. Kiểu đã hợp (S02, S07, S08): bóc mẽ huyền thoại, thí nghiệm bố mẹ tự thử với con (bài test hai hộp kẹo), mẹo làm được ngay kèm câu chặn \"mỗi trẻ một khác\". Không đếm máy móc \"Sự thật thứ nhất… thứ năm\": nối các ý bằng câu hỏi của bố mẹ. Số liệu có nguồn, nói đúng phạm vi (\"đa số trẻ\"). Đôi khi nói về tuổi thơ của chính người xem để Gen Z chưa có con cũng xem.",
+  "defaults": {
+    "audience": "Bố mẹ trẻ 25–35 có con 2–6 tuổi",
+    "duration_s": 60,
+    "music": "library",
+    "music_track": "lofi-chillhop-dem-khuya_acestep-ai.wav"
+  }
+}

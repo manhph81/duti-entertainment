@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ApproveStage.v1",
+  "title": "ApproveStage v1 — bff (web UI) → creative: approve the stage a local job (stage.sh / chat) waits on",
+  "type": "object",
+  "required": [
+    "version",
+    "job_id",
+    "stage",
+    "angle",
+    "by"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^\\d{4}$"
+    },
+    "stage": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "angle": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^a\\d$"
+    },
+    "by": {
+      "enum": [
+        "UI",
+        "CLI"
+      ]
+    }
+  }
+}

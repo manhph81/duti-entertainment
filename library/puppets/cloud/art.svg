@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480">
+  <!-- the character's own art, cleaned by services/media/puppet_make.py; eyes, brows, mouths, effects, arms: the kit -->
+  <g id="back">
+    <circle cx="292" cy="392" r="20" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+  </g><!-- /back -->
+  <g id="body">
+    <rect x="154" y="392" width="30" height="56" rx="12" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <rect x="216" y="392" width="30" height="56" rx="12" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <ellipse cx="169" cy="454" rx="20" ry="9" fill="#5A4436"/>
+    <ellipse cx="231" cy="454" rx="20" ry="9" fill="#5A4436"/>
+    <circle cx="278" cy="345" r="28" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="270" cy="375" r="28" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="249" cy="400" r="28" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="217" cy="413" r="28" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="183" cy="413" r="28" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="151" cy="400" r="28" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="130" cy="375" r="28" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="122" cy="345" r="28" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="130" cy="315" r="28" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="151" cy="290" r="28" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="183" cy="277" r="28" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="217" cy="277" r="28" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="249" cy="290" r="28" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="270" cy="315" r="28" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <ellipse cx="200" cy="345" rx="84" ry="76" fill="#F5EEE0"/>
+    <ellipse cx="200" cy="356" rx="50" ry="54" fill="#FBF7EF"/>
+    <path d="M118 264 Q200 250 282 264 L284 296 Q200 312 116 296 Z" fill="#9DB4E8"/>
+    <path d="M117 276 Q200 264 283 276 L283 286 Q200 300 117 286 Z" fill="#F4B9B8"/>
+    <path d="M118 264 Q200 250 282 264 L284 296 Q200 312 116 296 Z" fill="none" stroke="#8AA0D8" stroke-width="4"/>
+    <circle cx="112" cy="290" r="18" fill="#B7A6E6"/>
+  </g><!-- /body -->
+  <g id="head">
+    <path d="M122 96 Q118 44 146 30 Q160 60 156 104 Z" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <path d="M132 92 Q132 56 144 46 Q150 70 148 98 Z" fill="#F4C3C0"/>
+    <path d="M278 96 Q282 44 254 30 Q240 60 244 104 Z" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <path d="M268 92 Q268 56 256 46 Q250 70 252 98 Z" fill="#F4C3C0"/>
+    <circle cx="286" cy="156" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="279" cy="187" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="261" cy="214" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="233" cy="232" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="200" cy="238" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="167" cy="232" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="139" cy="214" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="121" cy="187" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="114" cy="156" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="121" cy="125" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="139" cy="98" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="167" cy="80" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="200" cy="74" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="233" cy="80" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="261" cy="98" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="279" cy="125" r="30" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <ellipse cx="200" cy="158" rx="92" ry="88" fill="#F5EEE0"/>
+    <circle cx="250" cy="104" r="22" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="231" cy="121" r="22" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="189" cy="125" r="22" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="155" cy="114" r="22" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="155" cy="94" r="22" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="189" cy="83" r="22" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <circle cx="231" cy="87" r="22" fill="#F5EEE0" stroke="#DCCFB8" stroke-width="4"/>
+    <ellipse cx="200" cy="186" rx="74" ry="64" fill="#F2E2D2"/>
+    <path d="M192 208 Q200 204 208 208 Q204 216 200 217 Q196 216 192 208 Z" fill="#E9A0A6"/>
+    <path d="M200 217 V224" stroke="#C98A86" stroke-width="3" stroke-linecap="round"/>
+  </g><!-- /head -->
+</svg>

@@ -1,0 +1,18 @@
+# Claude Code login shared with the machine (ADR-0066): `claude auth login` on the host = logged in here too, one live
+# session file (never a copy: two copies of one refresh token log each other out).
+# Only the login is read from the machine: CLAUDE_CONFIG_DIR stays on the volume duti-data, so the machine's settings,
+# hooks, plugins and history are not used in here. The FOLDER is mounted, read-write, because the CLI renews the token by
+# lock file + temp file + rename — a mount of the single file goes stale at the first renewal, a read-only one breaks it.
+# `make compose-up` adds this file by itself when <folder>/.credentials.json exists (tools/compose_files.py). macOS keeps
+# the login in the Keychain, no file: log in inside the container (docs/RUNBOOK.md §0.4). COMPOSE_FILE set in .env →
+# append `:compose.claude.yaml` there. Other folder: DUTI_CLAUDE_HOST_DIR. Machine of the owner only, never hosted.
+x-claude: &claude
+  environment:
+    CLAUDE_SECURESTORAGE_CONFIG_DIR: /mnt/host-claude
+  volumes:
+    - ${DUTI_CLAUDE_HOST_DIR:-~/.claude}:/mnt/host-claude
+
+# the two services that run the CLI: gateway (runner, UI tasks, login check), creative (series plan)
+services:
+  gateway: *claude
+  creative: *claude

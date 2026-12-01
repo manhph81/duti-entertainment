@@ -1,0 +1,99 @@
+# Pipeline manifest — lồng tiếng truyện lên video YouTube đã tách lời (ADR-0059, docs/STORY-DUB-PLAN.md).
+#
+# Một job chọn pipeline này bằng brief.pipeline = "story-dub" (+ brief.dub: video, quyền dùng, khung, phụ đề; brief.aspect):
+#   uv run python -m services.orchestrator.job new "<tiêu đề truyện>" --pipeline story-dub --story <file.md> --link <url> --licence mine
+# Truyện nằm ở projects/<job>/story.md (đọc NGUYÊN VĂN, không model viết lại). Giọng: voice.json của job (Kho giọng).
+#
+# source (tải video + tách lời bằng Tách beat) → lines (chia câu → script.json) → voices (TTS từng câu) → align (Whisper)
+# → render (lặp / cắt video, khung, phụ đề karaoke, trộn → final.mp4) → package (caption). Đăng: người bấm (ADR-0036).
+# Bước có `tool:` do runner tự chạy (services/orchestrator/runner.py `_anim_step`), không gọi model.
+name: story-dub
+version: "0.1"
+description: Đọc nguyên văn một truyện viết sẵn bằng giọng AI, lồng lên video YouTube đã bỏ lời, có phụ đề karaoke.
+
+# Cổng người duyệt riêng của pipeline này (cộng với line.gates của config): nghe tiếng đã tách, đọc cách chia câu.
+gates: [source, lines]
+
+defaults:
+  duration_s: 540                 # ước tính từ số âm tiết của truyện lúc tạo job
+  budget_usd: 0.00                # tách lời, TTS, Whisper, ffmpeg chạy trên máy; model chỉ viết caption
+  max_revisions_per_stage: 3
+
+stages:
+  - name: source
+    skill: skills/directors/story_dub.md
+    by: agent
+    inputs: [brief]
+    outputs: [source]
+    gate: true                      # người nghe tiếng đã tách / phần đã bỏ, đổi model tách nếu còn lời
+    command: "./scripts/dub.sh source {job}"
+    tool:
+      argv: ["./scripts/dub.sh", "source"]
+      gpu: true                     # Demucs
+      native: {task: dub_source, program: uv, made: source}
+      artifacts: {source: source.json}
+    review: ["source.json hợp lệ schema", "assets/source/video.mp4 + bed.wav có, cùng thời lượng ± 0,5 s",
+             "người nghe 3 đoạn: không còn lời gốc, nhạc / tiếng động còn đủ"]
+
+  - name: lines
+    skill: skills/directors/story_dub.md
+    by: agent
+    inputs: [brief, source]
+    outputs: [script]
+    gate: true                      # người đọc cách chia câu, sửa chữ đọc (số, tên riêng)
+    command: "uv run python -m services.media.dub lines {job}"
+    tool:
+      argv: ["uv", "run", "python", "-m", "services.media.dub", "lines"]
+      artifacts: {script: script.json}
+    review: ["mọi câu của story.md có mặt đúng thứ tự (kiểm nguyên văn)", "mỗi section ≤ 45 âm tiết",
+             "narration viết số bằng chữ; subtitle_text giữ chữ gốc"]
+
+  - name: voices
+    skill: skills/directors/story_dub.md
+    by: user                        # tải / chạy VieNeu: người dùng chạy khi chạy tay (AGENTS.md quy tắc 3)
+    inputs: [script]
+    outputs: [voice]
+    gate: false
+    command: "./scripts/dub.sh voices {job}"
+    tool:
+      argv: ["./scripts/dub.sh", "voices"]
+      gpu: true                     # VieNeu
+      native: {task: dub_voices, program: uv, made: voices}
+      artifacts: {voice: assets/voice/timings.json}
+    review: ["mỗi section 1 file assets/voice/<id>.wav, đọc bằng giọng của job (timings.json)"]
+
+  - name: align
+    skill: skills/directors/story_dub.md
+    by: agent
+    inputs: [voice, script]
+    outputs: [words]
+    gate: false
+    command: "uv run python -m services.media.dub align {job}"
+    tool:
+      argv: ["uv", "run", "python", "-m", "services.media.dub", "align"]
+      gpu: whisper                  # theo máy: Whisper trên cuda giữ GPU như một bước render
+      artifacts: {words: assets/voice/words.json}
+    review: ["thời điểm từng âm tiết (Whisper); thiếu Whisper → ước theo âm tiết, ghi vào notes"]
+
+  - name: render
+    skill: skills/directors/story_dub.md
+    by: user                        # mã hoá lại video vài phút: người dùng chạy khi chạy tay
+    inputs: [source, script, voice, words]
+    outputs: [render_report]
+    gate: true                      # bản cuối: Duyệt & đăng như video lẻ
+    command: "./scripts/dub.sh render {job}"
+    tool:
+      argv: ["./scripts/dub.sh", "render"]
+      native: {task: dub_render, program: uv, made: video}
+      video: true
+    review: ["render_report.passed (khổ theo brief.aspect, thời lượng = lời + 2 s ± 1 s, 30 fps, −14 LUFS, không khung đen / mất tiếng)",
+             "phụ đề karaoke đổi màu đúng lúc đọc (lệch ≤ 0,3 s)", "tiếng nền nhỏ đi khi có lời đọc"]
+
+  - name: package
+    skill: skills/directors/package.md
+    by: agent
+    inputs: [render_report, script]
+    outputs: [captions]
+    gate: false
+    review: ["caption theo nội dung truyện, không lộ kết", "ghi nguồn video gốc (link YouTube)",
+             "checklist nhãn AI: giọng đọc AI + nguồn video + nguồn quyền dùng (studio tự điền)"]

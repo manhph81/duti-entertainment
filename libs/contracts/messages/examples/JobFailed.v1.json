@@ -1,0 +1,13 @@
+{
+  "type": "JobFailed",
+  "version": 1,
+  "id": "3f2a9c1e0b7d4e58a6c1d2e3f4a5b6c7",
+  "at": "2026-12-01T05:52:22.172323Z",
+  "job_id": "0001",
+  "source": "orchestrator",
+  "data": {
+    "stage": "script",
+    "reason": "qa_failed",
+    "detail": "QA chưa đạt sau khi sửa: [BLOCK] Hook dài 7.0s (nên ≤ 5s); Điểm 70/100, cần ≥ 85"
+  }
+}

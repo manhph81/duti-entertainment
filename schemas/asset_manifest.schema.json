@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset_manifest",
+  "title": "Every file the edit/compose stages will use",
+  "type": "object",
+  "required": ["job_id", "voice", "scenes", "music", "complete"],
+  "additionalProperties": false,
+  "properties": {
+    "job_id": {"type": "string"},
+    "complete": {"type": "boolean"},
+    "missing": {"type": "array", "items": {"type": "string"}},
+    "voice": {
+      "type": "object",
+      "required": ["sections", "total_voice_s"],
+      "properties": {
+        "provider": {"type": "string"},
+        "voice": {"type": "string"},
+        "total_voice_s": {"type": "number"},
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["section_id", "file", "duration_s"],
+            "properties": {
+              "section_id": {"type": "string"},
+              "file": {"type": "string"},
+              "duration_s": {"type": "number", "exclusiveMinimum": 0}
+            }
+          }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["scene_id", "visual_type"],
+        "additionalProperties": false,
+        "properties": {
+          "scene_id": {"type": "string"},
+          "visual_type": {"type": "string"},
+          "file": {"type": ["string", "null"]},
+          "width": {"type": "integer"},
+          "height": {"type": "integer"},
+          "duration_s": {"type": "number"},
+          "credit": {"type": "string"}
+        }
+      }
+    },
+    "music": {
+      "type": ["object", "null"],
+      "properties": {
+        "file": {"type": "string"},
+        "duration_s": {"type": "number"},
+        "source": {"type": "string"}
+      }
+    },
+    "contact_sheet": {"type": "string"}
+  }
+}

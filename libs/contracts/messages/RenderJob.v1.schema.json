@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "RenderJob.v1",
+  "title": "RenderJob v1 — Orchestrator → media: build + render the video of a job (scripts/render.sh)",
+  "type": "object",
+  "required": [
+    "version",
+    "job_id"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^\\d{4}$"
+    },
+    "preview_s": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 60
+    }
+  }
+}

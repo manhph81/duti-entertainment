@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "story_bible",
+  "title": "Story bible of a story series",
+  "description": "Truyện hư cấu nhiều tập (docs/SERIES-PLAN.md S5): nhân vật, bối cảnh, kết truyện chung cho mọi tập. projects/_series/<id>/story_bible.json",
+  "type": "object",
+  "required": ["logline", "genre", "tone", "setting", "characters", "ending"],
+  "additionalProperties": false,
+  "properties": {
+    "logline": {"type": "string", "minLength": 10, "maxLength": 400, "description": "1–2 câu: ai, muốn gì, vướng gì"},
+    "genre": {"type": "string", "minLength": 2, "maxLength": 80},
+    "tone": {"type": "string", "minLength": 2, "maxLength": 200},
+    "setting": {"type": "string", "minLength": 5, "maxLength": 400, "description": "nơi chốn, thời đại, hoàn cảnh"},
+    "characters": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["name", "role", "look", "traits"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "minLength": 1, "maxLength": 40},
+          "role": {"type": "string", "minLength": 2, "maxLength": 120, "description": "vai trong truyện (nhân vật chính, tiểu thư, phản diện…)"},
+          "look": {"type": "string", "minLength": 20, "maxLength": 300, "description": "English: age, face, hair — the face kept in every picture (no clothes: they follow the scene)"}, "outfit": {"type": "string", "maxLength": 200, "description": "English: everyday clothes, used when a scene asks for nothing special"},
+          "traits": {"type": "string", "minLength": 2, "maxLength": 200, "description": "tính cách, cách nói"},
+          "want": {"type": "string", "maxLength": 200, "description": "điều nhân vật muốn"}
+        }
+      }
+    },
+    "ending": {"type": "string", "minLength": 10, "maxLength": 400, "description": "kết truyện ở tập cuối (các tập trước không được lộ)"},
+    "rules": {"type": "array", "maxItems": 8, "items": {"type": "string", "minLength": 1, "maxLength": 200},
+              "description": "điều luôn đúng / không được xảy ra trong truyện"}
+  }
+}
