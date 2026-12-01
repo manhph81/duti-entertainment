@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480">
+  <!-- the character's own art, cleaned by services/media/puppet_make.py; eyes, brows, mouths, effects, arms: the kit -->
+  <g id="back">
+    <path d="M262 420 Q352 420 362 330 Q370 250 322 214 Q296 196 304 160" stroke="#2B2A29" stroke-width="34" fill="none" stroke-linecap="round"/>
+    <path d="M262 420 Q352 420 362 330 Q370 250 322 214 Q296 196 304 160" stroke="#F2F0EC" stroke-width="34" fill="none" stroke-dasharray="20 22"/>
+  </g><!-- /back -->
+  <g id="body">
+    <path d="M154 384 L150 446 L182 446 L184 384 Z" fill="#8F8C88"/>
+    <path d="M216 384 L218 446 L250 446 L246 384 Z" fill="#8F8C88"/>
+    <ellipse cx="164" cy="452" rx="24" ry="9" fill="#3A3836"/>
+    <ellipse cx="236" cy="452" rx="24" ry="9" fill="#3A3836"/>
+    <ellipse cx="200" cy="340" rx="76" ry="86" fill="#8F8C88"/>
+    <ellipse cx="200" cy="350" rx="44" ry="64" fill="#F2F0EC"/>
+    <path d="M160 262 Q200 290 240 262" stroke="#5A3A28" stroke-width="4" fill="none"/>
+    <circle cx="200" cy="292" r="11" fill="#F2B33A"/>
+    <path d="M200 274 V280 M200 304 V310 M182 292 H188 M212 292 H218 M188 280 L192 284 M212 280 L208 284 M188 304 L192 300 M212 304 L208 300" stroke="#F2B33A" stroke-width="4" stroke-linecap="round"/>
+  </g><!-- /body -->
+  <g id="head">
+    <path d="M112 92 Q100 40 136 58 Q150 80 146 112 Z" fill="#8F8C88"/>
+    <path d="M120 92 Q114 62 134 70 Q142 86 140 106 Z" fill="#3E3C3A"/>
+    <path d="M288 92 Q300 40 264 58 Q250 80 254 112 Z" fill="#8F8C88"/>
+    <path d="M280 92 Q286 62 266 70 Q258 86 260 106 Z" fill="#3E3C3A"/>
+    <ellipse cx="200" cy="160" rx="92" ry="84" fill="#8F8C88"/>
+    <path d="M114 176 Q118 112 200 108 Q282 112 286 176 Q284 236 200 248 Q116 236 114 176 Z" fill="#F2F0EC"/>
+    <ellipse cx="160" cy="166" rx="36" ry="32" fill="#2B2A29" transform="rotate(18 160 166)"/>
+    <ellipse cx="240" cy="166" rx="36" ry="32" fill="#2B2A29" transform="rotate(-18 240 166)"/>
+    <path d="M186 196 Q200 186 214 196 L206 214 Q200 220 194 214 Z" fill="#2B2A29"/>
+    <path d="M200 120 L200 190" stroke="#B9B6B1" stroke-width="10" stroke-linecap="round" opacity=".6"/>
+  </g><!-- /head -->
+</svg>

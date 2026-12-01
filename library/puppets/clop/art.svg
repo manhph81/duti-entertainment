@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480">
+  <!-- Clop's own art; eyes, brows, mouths, effects and arms come from the kit (services/media/puppet_kit.py) -->
+  <g id="back"><path d="M296 400 Q332 410 340 432" stroke="#9C928A" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <ellipse cx="344" cy="440" rx="12" ry="16" fill="#4A3B33"/></g><!-- /back -->
+  <g id="body"><path d="M152 395 L152 448 Q152 456 166 456 Q182 456 182 448 L182 395 Z" fill="#857B73"/>
+      <path d="M218 395 L218 448 Q218 456 234 456 Q248 456 248 448 L248 395 Z" fill="#857B73"/>
+      <ellipse cx="167" cy="458" rx="22" ry="10" fill="#4E4036"/><ellipse cx="233" cy="458" rx="22" ry="10" fill="#4E4036"/>
+      <ellipse cx="200" cy="345" rx="88" ry="95" fill="#9C928A"/>
+      <ellipse cx="200" cy="368" rx="56" ry="64" fill="#D8D0C6"/>
+      <path d="M108 302 Q200 268 292 302" stroke="#7A5230" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <g fill="#B07A3E" stroke="#8A5A2B" stroke-width="3">
+        <rect x="88" y="318" width="60" height="70" rx="12"/><rect x="252" y="318" width="60" height="70" rx="12"/></g>
+      <g stroke="#8A5A2B" stroke-width="3" opacity=".8">
+        <path d="M90 340 H146 M90 362 H146 M106 320 V386 M128 320 V386"/><path d="M254 340 H310 M254 362 H310 M270 320 V386 M292 320 V386"/></g></g><!-- /body -->
+  <g id="head"><ellipse cx="150" cy="70" rx="24" ry="62" fill="#9C928A" transform="rotate(-14 150 70)"/>
+      <ellipse cx="150" cy="76" rx="12" ry="44" fill="#E9C2BC" transform="rotate(-14 150 76)"/>
+      <ellipse cx="250" cy="70" rx="24" ry="62" fill="#9C928A" transform="rotate(14 250 70)"/>
+      <ellipse cx="250" cy="76" rx="12" ry="44" fill="#E9C2BC" transform="rotate(14 250 76)"/>
+      <ellipse cx="200" cy="160" rx="92" ry="82" fill="#9C928A"/>
+      <path d="M172 98 Q182 58 198 88 Q206 50 214 86 Q228 62 230 100 Q200 84 172 98 Z" fill="#4A3B33"/>
+      <ellipse cx="200" cy="222" rx="66" ry="46" fill="#EDE6DD"/>
+      <ellipse cx="180" cy="212" rx="6" ry="4" fill="#6B5A50"/><ellipse cx="220" cy="212" rx="6" ry="4" fill="#6B5A50"/>
+      <ellipse cx="130" cy="198" rx="17" ry="9" fill="#E9A9A6" opacity=".5"/><ellipse cx="270" cy="198" rx="17" ry="9" fill="#E9A9A6" opacity=".5"/></g><!-- /head -->
+</svg>

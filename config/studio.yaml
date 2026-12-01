@@ -1,0 +1,157 @@
+# Cấu hình vận hành studio. Giá trị P0 là giả định — cập nhật sau khi đo.
+limits:
+  # Số video / ngày: STUDIO_MAX_VIDEOS_PER_DAY trong .env (trống = không giới hạn) — không còn đặt ở đây.
+  max_concurrent_jobs: 1
+  daily_budget_usd: 10.00
+  job_budget_usd: 3.00
+  resume_time: "08:00"         # giờ tự chạy tiếp nếu không đọc được giờ reset quota
+  timezone: "Asia/Ho_Chi_Minh"
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  default_duration_s: 60
+
+tts:
+  provider: vieneu              # chốt P0: nhanh gấp ~2× ZeroTTS trên M1 CPU, 25 giọng
+  fallback: zerotts
+  voice: "Trúc Ly"
+  sample_rate: 48000
+  # Đo ở P0 (VieNeu, Trúc Ly): 99 âm tiết / 20.8s. Dùng để kiểm độ dài script: 60s ≈ 285 âm tiết.
+  syllables_per_s: 4.75
+  # Video tiếng Anh (ADR-0049): giọng Kokoro-82M trên máy (./scripts/tts_en.sh install). words_per_s đo lại ở spike
+  # (docs/spikes/en-tts.md) — dùng cho ngân sách lời của prompt + QA độ dài của script tiếng Anh.
+  en:
+    provider: kokoro
+    voice: af_heart
+    words_per_s: 2.5
+
+music:
+  # Bước nhạc hỏi: 1) AI tạo (ACE-Step)  2) nhạc có sẵn. Không chọn trong choice_timeout_s → default_source.
+  default_source: ai            # ai | file
+  choice_timeout_s: 10
+  # Thư viện nhạc chung cho mọi job (tương đối = từ thư mục dự án). Gửi file qua LINE cũng lưu vào đây.
+  # Khi dùng, bài được chép vào projects/<job>/assets/music/music_source.* để job tự chứa đủ.
+  library_dir: library/music
+
+platforms:
+  # Độ dài video TỐI ĐA mỗi nền tảng nhận (giây). Nền tảng hay đổi giới hạn — kiểm lại khi đăng rồi sửa ở đây.
+  # QA độ dài (render) báo video đăng được / không đăng được lên đâu; nút "Chấp nhận rủi ro" chỉ khi còn ≥ 1 nền tảng nhận.
+  max_s: {tiktok: 600, reels: 90, shorts: 180}   # TikTok 10 phút · Facebook Reels 90 giây · YouTube Shorts 3 phút
+  # Video thường (truyện dài > 180 s, ADR-0050): YouTube / Facebook đăng dạng video thường, không phải Shorts / Reels
+  long_max_s: {youtube: 3600, facebook: 3600}
+
+sfx:
+  # Tiếng động chuyển cảnh (studio/tools/sfx.py): studio tự tạo bằng ffmpeg (không tải, không cần ghi nguồn).
+  # File của bạn library/sfx/whoosh.* · swish.* · pop.* (vd gói CC0 của Kenney) được dùng thay. Đổi xong: render lại.
+  enabled: true
+  section_cuts: true        # whoosh khi sang đoạn mới
+  scene_cuts: true          # swish nhẹ khi đổi cảnh trong cùng đoạn
+  cards: true               # pop khi thẻ số hiện ra
+  min_gap_s: 0.8            # 2 tiếng động cách nhau ít nhất
+  gain_db: {whoosh: -20, swish: -26, pop: -16}   # so với giọng (trước khi chuẩn -14 LUFS)
+
+channel:
+  # Hồ sơ kênh (studio/channel.py): library/channels/<id>/channel.json — khán giả, giọng điệu, từ cấm, look ảnh, hashtag.
+  # Job thuộc kênh: brief.channel > series settings.channel > default. Chưa có file hồ sơ = không đổi gì.
+  default: tre-em
+
+align:
+  # Phụ đề khớp từng từ (studio/tools/align.py): Whisper nghe giọng đọc, đặt mỗi chữ đúng giây. ./run.sh tự cài khi thiếu.
+  enabled: true
+  model: small              # tiny · base · small · medium (chính xác hơn, chậm hơn, ~1.5 GB) — đổi thì chạy lại ./run.sh
+  device: cpu               # cpu (macOS + WSL2) · cuda (WSL2 có GPU NVIDIA + cuDNN; bước Dựng lúc đó giữ GPU như render)
+  compute_type: int8
+
+learnings:
+  # Vòng học (studio/learnings.py · studio/tools/retention.py): bài học từ retention của video đã đăng.
+  # Bước Góc / Kịch bản / Caption đọc các mục mới nhất trước khi viết. Ngưỡng là kinh nghiệm của studio, không phải số của nền tảng.
+  file: library/learnings.md
+  hook_swipe_warn: 35       # mất > 35% trong 3 giây đầu → "sửa hook"
+  cliff_min: 6              # rơi ≥ 6 điểm % trong 2 giây → "vực" (ghi đoạn + câu đang nói)
+
+publish:
+  # Đăng bài (docs/PUBLISH-PLAN.md). Mã app + token nằm trong .env (docs/PUBLISH-SETUP.md), không ở đây.
+  platforms: [youtube, facebook, tiktok]   # nền tảng chọn sẵn khi đăng
+  caption: 1                               # caption chọn sẵn (1–5) của captions.md
+  privacy:
+    youtube: private        # private | unlisted | public — riêng tư 2 tuần đầu (Q4); series tự đăng thì công khai đúng giờ (Q9)
+    tiktok: null            # chỉ dùng khi tiktok_mode: direct; null = người dùng phải tự chọn (hướng dẫn UX của TikTok)
+  timezone: "Asia/Ho_Chi_Minh"
+  youtube:
+    category_id: "27"       # 27 Giáo dục · 22 Con người & blog · 24 Giải trí
+    upload_units: 1600      # quota 1 lần tải (tài liệu cũ 1.600, blog ghi đã giảm còn ~100) — đo ở PB2 rồi sửa
+    daily_units: 10000      # quota mặc định / ngày / project (reset 0h giờ Thái Bình Dương)
+    thumbnail: s01          # hình thu nhỏ = ảnh cảnh này (assets/images); thiếu → cảnh đầu có ảnh · none = để YouTube tự chọn khung
+  facebook:
+    graph_version: "v26.0"  # phiên bản Graph API — kiểm ở PB3
+  tiktok:
+    mode: inbox             # inbox = đẩy vào hộp nháp, tự bấm đăng trong app (Q3) · direct = đăng thẳng (cần audit, PB6)
+    audited: false          # true sau khi TikTok duyệt audit Direct Post
+
+anim:                           # hoạt hình rối 2D (docs/ANIMATION-PLAN.md)
+  prompt_dir: ""                  # bảng thiết kế nhân vật: đặt STUDIO_PROMPT_DIR trong .env của máy (ADR-0032)
+  lipsync: syllable               # miệng nhân vật: syllable = theo âm tiết tiếng Việt (A8; giờ từng tiếng từ Whisper nếu có) · level = theo độ to (cũ) · STUDIO_LIPSYNC ghi đè
+
+jobs:
+  default_audience: "Gen Z Việt Nam 18–25"   # new_job.sh dùng khi không nhập đối tượng
+
+creative:
+  # Ai làm 6 bước sáng tạo — sửa trên Web UI → Trạng thái → Engine & model (docs/ENGINE-PLAN.md).
+  # Trống = theo máy: run.sh chọn claude (Claude CLI đã đăng nhập) / local (Ollama) / chat.
+  engine: "local"            # claude | local | chat
+  claude_model: ""      # trống = mặc định của Claude CLI | sonnet | opus | haiku
+  model: "qwen3:14b"             # local-ai: trống = Ollama theo máy | qwen3:8b | api:<account_id>:<model_id>
+  stages: {}                 # theo bước: research: {engine: local, model: "…"}
+  fallback_models: ["api:21de53b9b6bb4078823f033f1533a95a:gemini-3.7-flash", "api:3e36b9438f374e30a5572e4b51509768:gemini-3.7-flash"]   # model dự phòng (local-ai), thử lần lượt khi model lỗi 503 / quá tải / hết quota
+  research_models: ["api:6e1c336051db407a81f1d0a70469fe2e:gemini-3.7-flash", "api:21de53b9b6bb4078823f033f1533a95a:gemini-3.7-flash"]   # bước Research khi model của job chạy trên máy (Ollama, không có internet): model API, thử lần lượt
+  # Engine claude qua Claude API (ADR-0013, PLAN G8.6): chỉ khi chủ studio bật trên app (Trạng thái → Engine & model) và máy
+  # không có Claude CLI (không tự chuyển CLI → API trả tiền); key ANTHROPIC_API_KEY chỉ trong .env / secret store.
+  claude_api_models:   # bí danh (claude_model: opus | sonnet | haiku) → model id + giá USD / 1 triệu token; nâng model = sửa ở đây
+    opus: {id: claude-opus-5-5, input_usd_per_mtok: 4.0, output_usd_per_mtok: 20.0}
+    sonnet: {id: claude-sonnet-5-5, input_usd_per_mtok: 2.0, output_usd_per_mtok: 10.0}
+    haiku: {id: claude-haiku-5-5, input_usd_per_mtok: 0.1, output_usd_per_mtok: 0.5}
+  claude_api:
+    default_model: opus           # claude_model trống
+    daily_budget_usd: 2           # trần mặc định — chủ studio đặt lại trên app (projects/_owner/claude_api.json)
+    monthly_budget_usd: 20
+    max_tokens: 32000             # trần chữ trả lời mỗi lần gọi (stream)
+    estimate_output_tokens: 12000 # ước tính trước khi gọi: số token trả lời giả định, so với trần còn lại
+    effort: high                  # low | medium | high | xhigh | max
+    web_search_max_uses: 8        # chỉ bước research
+    web_search_usd_per_call: 0.01
+    refusal_fallback: true        # model từ chối (refusal) → API tự chạy lại bằng model dự phòng, tính giá dưới
+    fallback_usd_per_mtok: {input: 5.0, output: 25.0}
+
+link_check:
+  # Link nguồn của research phải mở được (studio/link_check.py): 404 / 410 / tên miền không tồn tại → chặn như lỗi QA;
+  # 403 / timeout → chỉ cảnh báo (nhiều trang chặn truy cập tự động). Kết quả mở được / chết nhớ cache_days ngày.
+  enabled: true
+  timeout_s: 8
+  cache_days: 3
+
+line:
+  # Cổng duyệt qua LINE. Stage gated khác tự qua khi QA tự động đạt (ghi feedback "auto").
+  gates: [proposal, assets]
+  claude_timeout_s: 1200        # mỗi lần gọi claude -p cho 1 stage, quá giờ → dừng job, báo lỗi
+  claude_max_retries: 2         # QA script chưa đạt → gọi lại kèm danh sách lỗi
+  # Engine local: runner gọi local-ai-agent — POST <local_agent_url>/api/complete (Ollama hoặc model API, token đọc từ
+  # <local_agent_dir>/.logs/complete-token); gateway không chạy + model Ollama → dự phòng scripts/chat.sh. Tự ghi artifact.
+  local_agent_dir: "~/local-ai-agent"   # đổi bằng STUDIO_LOCAL_AGENT_DIR trong .env nếu clone chỗ khác
+  local_agent_url: "http://127.0.0.1:8888"   # gateway local-ai-agent (bash scripts/dev_ui.sh); STUDIO_LOCAL_AGENT_URL ghi đè
+  local_model: ""               # model mặc định cũ (creative.model ưu tiên hơn); rỗng = tự chọn theo máy (tools/hw_profile.py)
+  local_prompt_prefix: "/no_think"   # dòng đầu prompt: tắt suy luận của Qwen3 (nhanh hơn nhiều). Model khác: để ""
+  local_timeout_s: 1800         # mỗi lần gọi chat.sh
+  local_max_retries: 3          # model nhỏ hay sai schema/QA → cho thử lại nhiều hơn claude
+  api_timeout_s: 300            # model API (api:<account>:<model>) IM LẶNG 5 phút (không trả thêm chữ nào) = đang kẹt quota / quá tải → chuyển model dự phòng (local_timeout_s chỉ cho Ollama); gateway local-ai-agent bản cũ (không stream): là trần tổng
+  model_total_timeout_s: 1800   # model còn đang trả lời (stream) thì chờ tới trần này mới cắt
+  scene_ai_image_min: 0.6        # scene plan: tỉ lệ cảnh ảnh AI tối thiểu (14 cảnh → ≥ 9), còn lại là text_card
+  media_url_ttl_h: 24
+  notify_lifecycle: true        # nhắn LINE khi tắt/bật dev.sh (chỉ khi có job đang dở)
+  music_choice: true            # trước bước assets: gửi LINE chọn AI hay bài có sẵn (music.library_dir) + gợi ý đoạn cắt
+  music_choice_timeout_s: 300   # không chọn trong 5 phút → AI tạo nhạc (10s của music.choice_timeout_s chỉ dùng ở terminal)
+  port: 8080
+  channel_id: "2008803639"      # Channel ID (Basic settings) — chỉ để UI mở đúng trang LINE Developers → Messaging API; không phải key
+  listen: "127.0.0.1"           # cổng UI nghe ở đâu: 127.0.0.1 = chỉ máy này · "0.0.0.0" = cả mạng LAN (http://<IP>:8080/ui, phải đăng nhập từ xa); STUDIO_LISTEN trong .env ghi đè
+  public_port: 8081             # chỉ webhook LINE + /media (+ TikTok): cổng DUY NHẤT để Public ở VS Code → Ports; 0 = không mở

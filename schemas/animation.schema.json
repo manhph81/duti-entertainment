@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "animation",
+  "title": "A 2D puppet animation (studio/puppet.py → HyperFrames page): scenes, who says what with which pose, cards, labels",
+  "type": "object",
+  "required": ["scenes"],
+  "additionalProperties": false,
+  "properties": {
+    "title": {"type": "string", "maxLength": 200},
+    "width": {"type": "integer", "minimum": 240, "maximum": 3840},
+    "height": {"type": "integer", "minimum": 240, "maximum": 3840},
+    "char_height": {"type": "number", "minimum": 0.1, "maximum": 0.5,
+                    "description": "a character's height as a part of the frame's height (ADR-0053: 0.24 when absent)"},
+    "scenes": {
+      "type": "array", "minItems": 1, "maxItems": 200,
+      "items": {
+        "type": "object", "required": ["characters", "lines"], "additionalProperties": false,
+        "properties": {
+          "background": {"type": "string", "pattern": "^[a-z0-9_-]{1,40}$"},
+          "label": {"type": "string", "maxLength": 80, "description": "place / time, top left (\"Sussex, nước Anh, thập niên 1820\")"},
+          "lead_in": {"type": "number", "minimum": 0, "maximum": 10},
+          "tail": {"type": "number", "minimum": 0, "maximum": 10},
+          "min_duration_s": {"type": "number", "minimum": 0, "maximum": 600},
+          "transition": {"enum": ["fade", "slide", "zoom", "wipe", "cut"],
+                         "description": "how this scene comes in over the one before (ADR-0053; fade when absent; the first scene has none)"},
+          "transition_s": {"type": "number", "minimum": 0.2, "maximum": 1.5, "description": "length of the transition (0.5 when absent)"},
+          "map": {"type": "object", "required": ["places"], "additionalProperties": false,
+                  "description": "with background \"map\" (ADR-0053): zooms from the whole map to the places, pins drop, the route draws",
+                  "properties": {"from": {"enum": ["vn", "world"], "description": "vn (default): Việt Nam + Biển Đông · world"},
+                                 "places": {"type": "array", "minItems": 1, "maxItems": 4, "items": {
+                                   "type": "object", "required": ["name", "lat", "lon"], "additionalProperties": false,
+                                   "properties": {"name": {"type": "string", "minLength": 1, "maxLength": 30},
+                                                  "lat": {"type": "number", "minimum": -90, "maximum": 90},
+                                                  "lon": {"type": "number", "minimum": -180, "maximum": 180},
+                                                  "country": {"type": "string", "pattern": "^[A-Z]{3}$",
+                                                              "description": "ISO 3166 alpha-3 of the place (QA: the pin must fall in it)"},
+                                                  "area_km": {"type": "number", "minimum": 30, "maximum": 2500,
+                                                              "description": "a region, not a point (\"Tây Nhật Bản\"): its centre + this radius, shown as a patch"}}}},
+                                 "route": {"type": "boolean", "description": "a line drawn from place to place, in order"},
+                                 "at": {"type": "number", "minimum": 0, "maximum": 30, "description": "seconds into the scene the zoom starts"},
+                                 "zoom_s": {"type": "number", "minimum": 0.6, "maximum": 3}}},
+          "characters": {
+            "type": "array", "minItems": 1, "maxItems": 6,
+            "items": {"type": "object", "required": ["puppet"], "additionalProperties": false,
+                      "properties": {"puppet": {"type": "string", "pattern": "^[a-z0-9_-]{1,40}$"},
+                                     "x": {"type": "number", "minimum": 0, "maximum": 1}, "y": {"type": "number", "minimum": 0, "maximum": 1.2},
+                                     "scale": {"type": "number", "exclusiveMinimum": 0, "maximum": 4},
+                                     "facing": {"enum": ["left", "right"]},
+                                     "pose": {"type": "string", "maxLength": 20, "description": "at the start of the scene"},
+                                     "expression": {"type": "string", "maxLength": 20, "description": "at the start of the scene"},
+                                     "enter": {"enum": ["left", "right", "bottom", "fade", "pop"]},
+                                     "enter_at": {"type": "number", "minimum": 0, "description": "seconds after the scene starts"},
+                                     "enter_line": {"type": "integer", "minimum": 0, "description": "arrive just as this line (index) starts; wins over enter_at"},
+                                     "exit": {"enum": ["left", "right", "bottom", "fade", "pop"]},
+                                     "exit_at": {"type": "number", "minimum": 0, "description": "seconds after the scene starts (default: just before it ends)"}}}
+          },
+          "lines": {
+            "type": "array", "minItems": 1, "maxItems": 100,
+            "items": {"type": "object", "required": ["audio"], "additionalProperties": false,
+                      "properties": {"who": {"type": "integer", "minimum": 0}, "audio": {"type": "string", "minLength": 1, "maxLength": 300},
+                                     "section": {"type": "string", "pattern": "^[a-z0-9_-]+$", "description": "the script section this line says (animation pipeline)"},
+                                     "text": {"type": "string", "maxLength": 600}, "pose": {"type": "string", "maxLength": 20},
+                                     "expression": {"type": "string", "maxLength": 20},
+                                     "action": {"enum": ["bounce", "hop", "shake", "nod", "lean", "tremble"]},
+                                     "reactions": {"type": "array", "maxItems": 6, "description": "how the others react to this line",
+                                                   "items": {"type": "object", "required": ["who"], "additionalProperties": false,
+                                                             "properties": {"who": {"type": "integer", "minimum": 0},
+                                                                            "pose": {"type": "string", "maxLength": 20},
+                                                                            "expression": {"type": "string", "maxLength": 20},
+                                                                            "action": {"enum": ["bounce", "hop", "shake", "nod", "lean", "tremble"]},
+                                                                            "at": {"type": "number", "minimum": 0, "maximum": 30}}}},
+                                     "pause_after": {"type": "number", "minimum": 0, "maximum": 10}}}
+          },
+          "cards": {
+            "type": "array", "maxItems": 20,
+            "items": {"type": "object", "additionalProperties": false,
+                      "if": {"required": ["kind"], "properties": {"kind": {"const": "note"}}},
+                      "then": {"required": ["text"]}, "else": {"required": ["image"]},
+                      "properties": {"kind": {"enum": ["photo", "note"], "description": "photo (default): a real picture · note: a line of big text (ADR-0053)"},
+                                     "text": {"type": "string", "minLength": 1, "maxLength": 80, "description": "note: \"Nước mưa + đá vôi → tan dần\""},
+                                     "license": {"type": "string", "maxLength": 40},
+                                     "image": {"type": "string", "minLength": 1, "maxLength": 300},
+                                     "video": {"type": "string", "pattern": "\\.mp4$", "maxLength": 300,
+                                               "description": "K2b: a clip of ≤ 6 s, muted, played in the card from `at`; `image` = its last frame"},
+                                     "tag": {"type": "string", "maxLength": 20}, "caption": {"type": "string", "maxLength": 120},
+                                     "credit": {"type": "string", "maxLength": 160},
+                                     "source_url": {"type": "string", "pattern": "^https?://", "maxLength": 500, "description": "where the picture comes from"},
+                                     "at": {"type": "number", "minimum": 0}, "until": {"type": "number", "minimum": 0}}}
+          }
+        }
+      }
+    }
+  }
+}

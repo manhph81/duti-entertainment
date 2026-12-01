@@ -1,0 +1,38 @@
+[project]
+name = "duti-entertainment"
+version = "0.0.1"
+description = "Duti Entertainment: orchestrator + saga services, ported 1:1 from AI-film-studio"
+requires-python = ">=3.11"
+# Same as AI-film-studio at aa7dd88 (PLAN G2). Heavy model libraries stay out: scripts run them with `uv run --with`.
+dependencies = [
+    "pyyaml>=6.0",
+    "jsonschema>=4.21",
+    "pillow>=10.0",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "httpx>=0.27",
+    "temporalio>=1.37,<2",          # orchestrator engine (ADR-0001); spike G4.1 first
+    "opentelemetry-sdk==1.45.2",
+    "anthropic>=2.17.0",
+    "segno>=1.6.6",
+]
+
+[dependency-groups]
+# The studio's MCP server for agents (ADR-0051): `make setup` installs it; never in the Docker image (sync --no-dev
+# and the test stage install only the default groups). mcp 2.x API (MCPServer), services/bff/mcp/__main__.py.
+agent = [
+    "mcp>=2.3,<3",
+]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",
+    "import-linter>=2.17",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# services.* / libs.* import from the repo root (ADR-0016)
+pythonpath = ["."]
+
+[tool.uv]
+package = false

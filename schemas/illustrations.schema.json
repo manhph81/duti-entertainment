@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "illustrations",
+  "title": "Real pictures fetched for a cartoon's cards (services/media/commons.py, ADR-0053 K2): Wikimedia Commons, free licences only",
+  "type": "object",
+  "required": ["items", "missing"],
+  "additionalProperties": false,
+  "properties": {
+    "source": {"const": "wikimedia_commons"},
+    "items": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "required": ["section", "subject", "query", "file", "caption", "credit", "license", "source_url"],
+        "additionalProperties": false,
+        "properties": {
+          "section": {"type": "string", "pattern": "^[a-z0-9_-]+$", "description": "the script section that first names the subject"},
+          "subject": {"type": "string", "minLength": 1, "maxLength": 60},
+          "query": {"type": "string", "minLength": 1, "maxLength": 120},
+          "file": {"type": "string", "pattern": "^media/illustrations/[a-z0-9_-]+\\.(jpg|png)$"},
+          "caption": {"type": "string", "maxLength": 120},
+          "credit": {"type": "string", "maxLength": 160, "description": "Ảnh: <author> · <licence> · Wikimedia Commons"},
+          "author": {"type": "string", "maxLength": 80},
+          "license": {"type": "string", "maxLength": 40},
+          "license_url": {"type": "string", "maxLength": 300},
+          "source_url": {"type": "string", "pattern": "^https://commons\\.wikimedia\\.org/", "maxLength": 500},
+          "title": {"type": "string", "maxLength": 300},
+          "width": {"type": "integer", "minimum": 1},
+          "height": {"type": "integer", "minimum": 1},
+          "video": {"type": "string", "pattern": "^media/illustrations/[a-z0-9_-]+\\.mp4$",
+                    "description": "K2b: a clip of ≤ 6 s, muted (h264 mp4, cut from Commons by ffmpeg); `file` = its last frame"},
+          "video_s": {"type": "number", "minimum": 0.5, "maximum": 6},
+          "skipped": {"type": "array", "maxItems": 50, "items": {"type": "string", "maxLength": 300},
+                      "description": "Commons files a person changed away from on the app (ADR-0053 K2): never picked again"},
+          "by": {"type": "string", "maxLength": 40, "description": "who chose this picture when not the studio (UI)"}
+        }
+      }
+    },
+    "missing": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "required": ["section", "subject", "query", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "section": {"type": "string", "pattern": "^[a-z0-9_-]+$"},
+          "subject": {"type": "string", "maxLength": 60},
+          "query": {"type": "string", "maxLength": 120},
+          "reason": {"type": "string", "maxLength": 300},
+          "by": {"type": "string", "maxLength": 40, "description": "a person removed the picture on the app (UI): not fetched again"}
+        }
+      }
+    }
+  }
+}

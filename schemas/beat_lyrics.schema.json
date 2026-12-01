@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "beat_lyrics",
+  "title": "Karaoke lyrics of a song of the Tách beat tab: lines with the time of each word (projects/_beat/<id>/lyrics.json)",
+  "type": "object",
+  "required": ["source", "made_at", "offset_s", "lines"],
+  "additionalProperties": false,
+  "properties": {
+    "source": {"enum": ["youtube", "youtube_align", "youtube_auto", "manual"],
+               "description": "youtube: the uploader's timed subtitles · youtube_align: lyrics text matched on YouTube's captions · youtube_auto: the captions alone · manual: LRC / tap sync"},
+    "note": {"type": "string", "maxLength": 200},
+    "made_at": {"type": "string", "maxLength": 30},
+    "offset_s": {"type": "number", "minimum": -10, "maximum": 10, "description": "shown this much later (+) / earlier (−)"},
+    "lines": {
+      "type": "array", "maxItems": 2000,
+      "items": {
+        "type": "object", "required": ["start", "end", "text"], "additionalProperties": false,
+        "properties": {
+          "start": {"type": "number", "minimum": 0},
+          "end": {"type": "number", "minimum": 0},
+          "text": {"type": "string", "minLength": 1, "maxLength": 300},
+          "heard": {"type": "boolean", "description": "machine-heard words (YouTube captions), not from the lyrics text"},
+          "words": {
+            "type": "array", "maxItems": 100,
+            "items": {"type": "object", "required": ["w", "start", "end"], "additionalProperties": false,
+                      "properties": {"w": {"type": "string", "minLength": 1, "maxLength": 60},
+                                     "start": {"type": "number"}, "end": {"type": "number"}}}
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "id": "frost",
+  "name": "Frost",
+  "tagline": "Gạc nhỏ / Ngôi sao sáng nhất",
+  "species": "tuần lộc con",
+  "personality": [
+    "tốt bụng",
+    "can đảm",
+    "trung thành",
+    "hy vọng"
+  ],
+  "traits": [
+    "khăn choàng len đỏ",
+    "gạc nhỏ màu sừng hươu",
+    "mắt xanh băng",
+    "tai to chĩa ngang"
+  ],
+  "description": "Chú tuần lộc con dẫn lối cho bạn bè qua mùa đông lạnh giá bằng trái tim ấm áp — gạc nhỏ, khăn choàng đỏ",
+  "palette": {
+    "fur": "#9C6A44",
+    "muzzle": "#EBDCC8",
+    "eyes": "#3F86C9",
+    "antlers": "#A27A58",
+    "scarf": "#C8202A",
+    "hooves": "#3A2E28"
+  },
+  "rig": {
+    "face": {
+      "eyes": [
+        [
+          158,
+          166
+        ],
+        [
+          242,
+          166
+        ]
+      ],
+      "eye_r": 25,
+      "lid": "#C49A72",
+      "eye_color": "#3F86C9",
+      "brow_color": "#6B4428",
+      "mouth": [
+        200,
+        232
+      ],
+      "mouth_scale": 0.85,
+      "cheeks": [
+        [
+          132,
+          204
+        ],
+        [
+          268,
+          204
+        ]
+      ],
+      "temple": [
+        282,
+        124
+      ],
+      "head_top": [
+        276,
+        58
+      ]
+    },
+    "arms": {
+      "shoulders": [
+        [
+          128,
+          302
+        ],
+        [
+          272,
+          302
+        ]
+      ],
+      "chest": [
+        [
+          182,
+          334
+        ],
+        [
+          218,
+          334
+        ]
+      ],
+      "length": 100,
+      "width": 21,
+      "color": "#9C6A44",
+      "paw": "#3A2E28"
+    }
+  },
+  "art": "art.svg",
+  "view_box": [
+    400,
+    480
+  ],
+  "status": "approved",
+  "source_sheet": "/mnt/c/Users/Administrator/Documents/AI/PROMPT/goc25.jpg",
+  "height_ratio": 0.36,
+  "voice": "Ngọc Linh",
+  "voice_en": "bf_emma"
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "render_report",
+  "title": "Rendered file + automatic QA",
+  "type": "object",
+  "required": ["file", "paths", "duration_s", "checks", "passed", "frames"],
+  "additionalProperties": false,
+  "properties": {
+    "file": {"type": "string"},
+    "paths": {"type": "array", "items": {"type": "string"}},
+    "duration_s": {"type": "number"},
+    "width": {"type": ["integer", "null"]},
+    "height": {"type": ["integer", "null"]},
+    "integrated_lufs": {"type": "number"},
+    "true_peak_dbtp": {"type": "number"},
+    "render_elapsed_s": {"type": "number"},
+    "checks": {"type": "array", "items": {"type": "object", "required": ["name", "pass", "value"],
+      "properties": {"name": {"type": "string"}, "pass": {"type": "boolean"}, "value": {"type": "string"},
+        "warn": {"type": "boolean", "description": "a note, not a failure: pass stays true (studio/tools/video_qa.py)"}}}},
+    "passed": {"type": "boolean"},
+    "frames": {"type": "array", "items": {"type": "string"}},
+    "accepted": {"type": "object", "required": ["by", "checks", "at"], "additionalProperties": false,
+      "description": "a person chose “Chấp nhận rủi ro” for these failed checks (studio/fixes.py accept); a new render drops it",
+      "properties": {"by": {"const": "human"}, "checks": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+                     "at": {"type": "string"}, "note": {"type": "string"}}}
+  }
+}

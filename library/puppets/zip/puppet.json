@@ -1,0 +1,106 @@
+{
+  "id": "zip",
+  "name": "Zip",
+  "tagline": "Bàn tay nhanh hơn – Ý tưởng xa hơn",
+  "species": "khỉ sóc",
+  "personality": [
+    "linh hoạt",
+    "tinh nghịch",
+    "thông minh",
+    "hòa đồng"
+  ],
+  "traits": [
+    "mặt nạ trắng quanh mắt",
+    "mõm xám sẫm",
+    "tai hồng tròn",
+    "vòng đỏ ở cổ tay cổ chân",
+    "đuôi dài cuộn"
+  ],
+  "description": "Chú khỉ sóc nhanh nhẹn của rừng mưa, bàn tay khéo và đầu óc lắm ý tưởng — mặt nạ trắng, vòng tay đỏ",
+  "palette": {
+    "fur": "#8A7330",
+    "limbs": "#B08A38",
+    "face": "#F1E8D8",
+    "muzzle": "#4E4740",
+    "eyes": "#D98A1E",
+    "ears": "#F0B9A8",
+    "band": "#B8322A"
+  },
+  "rig": {
+    "face": {
+      "eyes": [
+        [
+          160,
+          168
+        ],
+        [
+          240,
+          168
+        ]
+      ],
+      "eye_r": 25,
+      "lid": "#F1E8D8",
+      "eye_color": "#D98A1E",
+      "brow_color": "#6B5824",
+      "mouth": [
+        200,
+        240
+      ],
+      "mouth_scale": 0.8,
+      "cheeks": [
+        [
+          134,
+          212
+        ],
+        [
+          266,
+          212
+        ]
+      ],
+      "temple": [
+        286,
+        124
+      ],
+      "head_top": [
+        272,
+        64
+      ]
+    },
+    "arms": {
+      "shoulders": [
+        [
+          128,
+          302
+        ],
+        [
+          272,
+          302
+        ]
+      ],
+      "chest": [
+        [
+          182,
+          340
+        ],
+        [
+          218,
+          340
+        ]
+      ],
+      "length": 108,
+      "width": 20,
+      "color": "#B08A38",
+      "paw": "#5A4632"
+    }
+  },
+  "art": "art.svg",
+  "view_box": [
+    400,
+    480
+  ],
+  "status": "approved",
+  "source_sheet": "/mnt/c/Users/Administrator/Documents/AI/PROMPT/goc15.jpg",
+  "height_ratio": 0.36,
+  "voice": "Xuân Vĩnh",
+  "voice_en": "am_liam"
+}

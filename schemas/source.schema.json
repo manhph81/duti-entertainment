@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "source",
+  "title": "story-dub source: the video and its sound without the voice (ADR-0059)",
+  "type": "object",
+  "required": ["beat_id", "title", "video", "made_at"],
+  "if": {"properties": {"music": {"const": "library"}}, "required": ["music"]},
+  "then": {"not": {"anyOf": [{"required": ["bed"]}, {"required": ["separator"]}]}},
+  "else": {"required": ["separator", "bed"]},
+  "additionalProperties": false,
+  "properties": {
+    "beat_id": {"type": "string", "description": "the Tách beat song it came from (<data_dir>/_beat/<id>)"},
+    "video_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{11}$"},
+    "url": {"type": "string", "pattern": "^https://"},
+    "title": {"type": "string"},
+    "licence": {"enum": ["mine", "licensed", "private"]},
+    "music": {"enum": ["video", "library"], "description": "ADR-0061: library = the video only, its sound not separated nor used"},
+    "separator": {
+      "type": "object", "required": ["key"], "additionalProperties": true,
+      "description": "the separation in use (Tách beat versions/<key>): key, label, at",
+      "properties": {"key": {"type": "string"}, "label": {"type": "string"}, "at": {"type": "string"}}
+    },
+    "video": {
+      "type": "object", "required": ["file", "duration_s"], "additionalProperties": false,
+      "properties": {
+        "file": {"const": "assets/source/video.mp4"},
+        "duration_s": {"type": "number", "exclusiveMinimum": 0},
+        "width": {"type": "integer"}, "height": {"type": "integer"}, "fps": {"type": "number"}
+      }
+    },
+    "bed": {
+      "type": "object", "required": ["file", "duration_s"], "additionalProperties": false,
+      "description": "the video's sound with the voice taken out",
+      "properties": {"file": {"const": "assets/source/bed.wav"}, "duration_s": {"type": "number", "exclusiveMinimum": 0}}
+    },
+    "removed": {"const": "assets/source/removed.mp3", "description": "what was taken out (to hear that no voice is left)"},
+    "made_at": {"type": "string"}
+  }
+}

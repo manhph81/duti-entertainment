@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "video",
+  "job": null,
+  "args": {
+    "topic": "5 mẹo ngủ ngon",
+    "audience": "Gen Z",
+    "duration": 60
+  }
+}

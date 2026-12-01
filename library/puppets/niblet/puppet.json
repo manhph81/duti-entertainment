@@ -1,0 +1,19 @@
+{
+  "id": "niblet",
+  "name": "Niblet",
+  "description": "Hamster Syria mê ăn vặt, bận rộn, quyết tâm — bản 2D phẳng của bảng nhân vật 3D (goc.jpg)",
+  "source_sheet": "C:/Users/Administrator/Documents/AI/PROMPT/goc.jpg",
+  "art": "art.svg",
+  "view_box": [400, 480],
+  "height_ratio": 0.36,
+  "status": "approved",
+  "voice": "Trúc Ly",
+  "voice_en": "af_nova",
+  "palette": {"fur": "#C98A4B", "belly": "#F1E4D2", "eyes": "#241C18", "seed": "#F2B640", "paws": "#F4AFB2"},
+  "rig": {
+    "face": {"eyes": [[148, 216], [252, 216]], "eye_r": 25, "lid": "#F1E4D2", "brow_color": "#7A4A2B",
+             "mouth": [200, 258], "mouth_scale": 1, "cheeks": [[112, 264], [288, 264]], "temple": [322, 178], "head_top": [300, 96]},
+    "arms": {"shoulders": [[110, 300], [290, 300]], "chest": [[176, 304], [224, 304]], "length": 110, "width": 24,
+             "color": "#C98A4B", "paw": "#F4AFB2"}
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "brief",
+  "title": "Video brief",
+  "type": "object",
+  "required": ["topic", "audience", "duration_s", "platforms", "goal"],
+  "additionalProperties": false,
+  "properties": {
+    "topic": {"type": "string", "minLength": 3},
+    "audience": {"type": "string", "minLength": 3},
+    "duration_s": {"type": "integer", "minimum": 15, "maximum": 720,
+                   "description": "15–180 s; a single 📖 story (mode story) up to 720 s (ADR-0050)"},
+    "language": {"type": "string", "default": "vi"},
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"enum": ["tiktok", "reels", "shorts"]}
+    },
+    "goal": {"type": "string", "description": "What the viewer should do/feel at the end (CTA intent)"},
+    "tone": {"type": "string"},
+    "constraints": {"type": "array", "items": {"type": "string"}},
+    "reference_urls": {"type": "array", "items": {"type": "string", "format": "uri"}},
+    "channel": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$",
+                "description": "library/channels/<id>/channel.json (studio/channel.py); missing = series' channel or config channel.default"},
+    "pipeline": {"enum": ["shorts-viral", "animation", "story-dub"], "description": "pipelines/<name>.yaml (default shorts-viral) · story-dub = lồng tiếng truyện lên video YouTube (ADR-0059)"},
+    "cast": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9_-]{1,40}$"}, "minItems": 1, "maxItems": 6, "uniqueItems": true,
+             "description": "animation: the puppets (library/puppets/<id>) that may appear"},
+    "aspect": {"enum": ["9:16", "16:9"], "description": "animation, story-dub: video format (default 9:16)"},
+    "mode": {"enum": ["facts", "story", "lesson", "values"],
+             "description": "facts = kiến thức có nguồn (default) · story = truyện ngắn hư cấu, video lẻ (ADR-0043) · hoạt hình (ADR-0053 K4): story = kể chuyện cho bé, lesson = dạy học, values = đạo đức & an toàn"},
+    "lesson_kind": {"enum": ["letters", "numbers", "math", "recognize"],
+                    "description": "mode lesson: chữ cái · chữ số / đếm · cộng trừ nhân chia · nhận biết (con vật, xe cộ, đồ vật, màu, hình)"},
+    "dub": {
+      "type": "object", "additionalProperties": false, "required": ["licence"],
+      "description": "story-dub (ADR-0059): the video the story is read over — a YouTube video (video_id) or a Tách beat song with its video (beat_id)",
+      "properties": {
+        "video_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{11}$"},
+        "beat_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,40}$"},
+        "start_s": {"type": "number", "minimum": 0, "description": "skip the video's first seconds (logo, greeting)"},
+        "end_s": {"type": "number", "exclusiveMinimum": 0, "description": "use the video only up to here"},
+        "fit_mode": {"enum": ["blur", "crop"], "description": "another frame than aspect: blur = the video in the middle on a blurred copy of itself (default) · crop = fill the frame"},
+        "music_db": {"type": "number", "minimum": -24, "maximum": 0, "description": "the music under the narration (the video's separated sound or the library track), default −12"},
+        "music": {"enum": ["video", "library"], "description": "ADR-0061: video = the video's own sound without its voice (default) · library = a track of library/music/, the video's sound dropped (no separation)"},
+        "music_track": {"type": "string", "pattern": "^[\\w .()-]{1,120}\\.(wav|mp3|m4a|flac|ogg)$", "description": "music library: the file in library/music/ (none = the track other jobs used least)"},
+        "subtitles": {"type": "boolean", "description": "karaoke subtitles burnt in (default true); subs.srt is always made"},
+        "licence": {"enum": ["mine", "licensed", "private"], "description": "the video is mine / licensed to me / for private use only (private: never posted)"}
+      },
+      "oneOf": [{"required": ["video_id"]}, {"required": ["beat_id"]}],
+      "dependentSchemas": {"music_track": {"required": ["music"], "properties": {"music": {"const": "library"}}}}
+    }
+  },
+  "allOf": [
+    {"if": {"required": ["mode"], "properties": {"mode": {"enum": ["lesson", "values"]}}},
+     "then": {"required": ["pipeline"], "properties": {"pipeline": {"const": "animation"}}}},
+    {"if": {"required": ["mode"], "properties": {"mode": {"const": "lesson"}}}, "then": {"required": ["lesson_kind"]},
+     "else": {"not": {"required": ["lesson_kind"]}}},
+    {"if": {"required": ["pipeline"], "properties": {"pipeline": {"const": "story-dub"}}},
+     "then": {"required": ["dub"], "not": {"required": ["mode"]}}, "else": {"not": {"required": ["dub"]}}}
+  ],
+  "if": {"anyOf": [{"required": ["mode"], "properties": {"mode": {"const": "story"}}},
+                   {"required": ["pipeline"], "properties": {"pipeline": {"const": "story-dub"}}}]},
+  "else": {"properties": {"duration_s": {"maximum": 180}}}
+}
