@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "karaoke_take",
+  "title": "One karaoke recording of a song of the Tách beat tab and its score (projects/_beat/<id>/takes/<n>.json)",
+  "type": "object",
+  "required": ["n", "created_at", "file", "start_s", "duration_s"],
+  "additionalProperties": false,
+  "$defs": {
+    "pts": {"type": "array", "maxItems": 20000, "items": {"type": ["number", "null"]}}
+  },
+  "properties": {
+    "n": {"type": "integer", "minimum": 1},
+    "created_at": {"type": "string", "minLength": 10, "maxLength": 30},
+    "file": {"type": "string", "pattern": "^[0-9]+\\.(webm|ogg|m4a|mp4|mp3|wav)$"},
+    "start_s": {"type": "number", "minimum": 0, "description": "second of the song where the recording starts"},
+    "duration_s": {"type": "number", "minimum": 0},
+    "singer": {"type": "string", "minLength": 1, "maxLength": 40, "description": "who sang (name typed on the sing page; Khách = nobody typed)"},
+    "scored_at": {"type": "string", "maxLength": 30},
+    "score": {
+      "type": "object",
+      "required": ["total", "pitch", "rhythm", "completeness", "pitched", "offset_ms", "from_s", "to_s", "comment", "worst", "chart"],
+      "additionalProperties": false,
+      "properties": {
+        "total": {"type": "integer", "minimum": 0, "maximum": 100},
+        "pitch": {"type": ["integer", "null"], "minimum": 0, "maximum": 100, "description": "null: rap / spoken song, not scored"},
+        "rhythm": {"type": "integer", "minimum": 0, "maximum": 100},
+        "completeness": {"type": "integer", "minimum": 0, "maximum": 100},
+        "pitched": {"type": "boolean"},
+        "on_key_pct": {"type": ["integer", "null"], "minimum": 0, "maximum": 100},
+        "offset_ms": {"type": "integer", "description": "mic / speaker latency found and compensated"},
+        "from_s": {"type": "number"},
+        "to_s": {"type": "number"},
+        "phrases": {"type": "integer", "minimum": 0},
+        "sung": {"type": "integer", "minimum": 0},
+        "comment": {"type": "string", "maxLength": 300},
+        "worst": {
+          "type": "array", "maxItems": 3,
+          "items": {"type": "object", "required": ["from_s", "to_s", "text"], "additionalProperties": false,
+                    "properties": {"from_s": {"type": "number"}, "to_s": {"type": "number"}, "text": {"type": "string", "maxLength": 80}}}
+        },
+        "chart": {
+          "type": "object", "required": ["step_s", "from_s", "ref", "take"], "additionalProperties": false,
+          "properties": {"step_s": {"type": "number", "exclusiveMinimum": 0}, "from_s": {"type": "number"},
+                         "ref": {"$ref": "#/$defs/pts"}, "take": {"$ref": "#/$defs/pts"}}
+        }
+      }
+    }
+  }
+}

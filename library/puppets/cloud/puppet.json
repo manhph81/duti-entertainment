@@ -1,0 +1,105 @@
+{
+  "id": "cloud",
+  "name": "Cloud",
+  "tagline": "Bồng bềnh như mây, ngọt ngào như giấc mơ",
+  "species": "alpaca con",
+  "personality": [
+    "mơ mộng",
+    "dịu dàng",
+    "nhút nhát",
+    "ấm áp"
+  ],
+  "traits": [
+    "lông xoăn trắng ngà",
+    "mắt tím oải hương",
+    "khăn len sọc xanh phấn – hồng đào có quả bông",
+    "má hồng"
+  ],
+  "description": "Chú alpaca nhỏ vùng núi Andes, mềm như mây, mang sự ấm áp và an ủi cho ai cần một cái ôm — khăn len xanh hồng",
+  "palette": {
+    "wool": "#F5EEE0",
+    "face": "#F2E2D2",
+    "eyes": "#8A63C6",
+    "scarf_blue": "#9DB4E8",
+    "scarf_pink": "#F4B9B8",
+    "hooves": "#5A4436"
+  },
+  "rig": {
+    "face": {
+      "eyes": [
+        [
+          162,
+          180
+        ],
+        [
+          238,
+          180
+        ]
+      ],
+      "eye_r": 22,
+      "lid": "#F2E2D2",
+      "eye_color": "#8A63C6",
+      "brow_color": "#C9B9A0",
+      "mouth": [
+        200,
+        232
+      ],
+      "mouth_scale": 0.75,
+      "cheeks": [
+        [
+          138,
+          214
+        ],
+        [
+          262,
+          214
+        ]
+      ],
+      "temple": [
+        282,
+        138
+      ],
+      "head_top": [
+        274,
+        66
+      ]
+    },
+    "arms": {
+      "shoulders": [
+        [
+          126,
+          308
+        ],
+        [
+          274,
+          308
+        ]
+      ],
+      "chest": [
+        [
+          182,
+          340
+        ],
+        [
+          218,
+          340
+        ]
+      ],
+      "length": 98,
+      "width": 26,
+      "color": "#F5EEE0",
+      "paw": "#5A4436",
+      "outline": "#DCCFB8"
+    }
+  },
+  "art": "art.svg",
+  "view_box": [
+    400,
+    480
+  ],
+  "status": "approved",
+  "source_sheet": "/mnt/c/Users/Administrator/Documents/AI/PROMPT/goc8.jpg",
+  "height_ratio": 0.36,
+  "voice": "Đoan Trang",
+  "voice_en": "af_sky"
+}

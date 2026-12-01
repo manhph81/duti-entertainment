@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "job": "0001",
+  "to": "youtube,tiktok",
+  "caption": 2,
+  "privacy": {
+    "youtube": "public"
+  },
+  "edits": {
+    "tiktok": {
+      "text": "Ngủ ngon hơn trong 5 phút"
+    }
+  },
+  "at": "2026-12-01T19:00",
+  "again": false,
+  "confirmed": true
+}

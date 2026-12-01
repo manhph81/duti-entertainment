@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "Command.v1",
+  "title": "Command v1 — A LINE text / button (or the web UI acting like one) for the orchestrator's Runner.handle()",
+  "type": "object",
+  "required": [
+    "version",
+    "name",
+    "job",
+    "args"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "name": {
+      "enum": [
+        "video",
+        "status",
+        "resume",
+        "pause",
+        "cancel",
+        "quota",
+        "help",
+        "feedback",
+        "pick",
+        "approve",
+        "revise",
+        "redo",
+        "music",
+        "series",
+        "fix",
+        "upload",
+        "unknown"
+      ]
+    },
+    "job": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 40
+    },
+    "args": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "integer",
+          "null"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480">
+  <!-- Summit's own art; eyes, brows, mouths, effects and arms come from the kit (services/media/puppet_kit.py) -->
+  <g id="back"><circle cx="336" cy="390" r="18" fill="#F5F2EC" stroke="#D3CABC" stroke-width="4"/></g><!-- /back -->
+  <g id="body"><ellipse cx="152" cy="444" rx="22" ry="12" fill="#F5F2EC" stroke="#D3CABC" stroke-width="4"/>
+      <ellipse cx="248" cy="444" rx="22" ry="12" fill="#F5F2EC" stroke="#D3CABC" stroke-width="4"/>
+      <ellipse cx="152" cy="456" rx="26" ry="13" fill="#6B6560"/><ellipse cx="248" cy="456" rx="26" ry="13" fill="#6B6560"/>
+      <path d="M200 116 C308 116 346 222 340 320 C334 416 284 456 200 456 C116 456 66 416 60 320 C54 222 92 116 200 116 Z" fill="#F5F2EC" stroke="#D3CABC" stroke-width="4"/>
+      <ellipse cx="200" cy="370" rx="84" ry="74" fill="#FBF9F5"/>
+      <path d="M84 274 Q200 306 316 274 L322 302 Q200 334 78 302 Z" fill="#E8742A"/>
+      <path d="M244 294 L274 364 L246 372 L228 304 Z" fill="#D9621C"/>
+      <path d="M96 286 Q200 316 304 286" stroke="#F49A5A" stroke-width="4" fill="none" stroke-linecap="round"/></g><!-- /body -->
+  <g id="head"><ellipse cx="68" cy="182" rx="40" ry="16" fill="#F5F2EC" stroke="#D3CABC" stroke-width="4" transform="rotate(20 68 182)"/>
+      <ellipse cx="72" cy="183" rx="24" ry="8" fill="#F4C2C2" transform="rotate(20 72 183)"/>
+      <ellipse cx="332" cy="182" rx="40" ry="16" fill="#F5F2EC" stroke="#D3CABC" stroke-width="4" transform="rotate(-20 332 182)"/>
+      <ellipse cx="328" cy="183" rx="24" ry="8" fill="#F4C2C2" transform="rotate(-20 328 183)"/>
+      <path d="M162 120 Q150 76 178 58 Q172 92 184 118 Z" fill="#A8A29A"/><path d="M238 120 Q250 76 222 58 Q228 92 216 118 Z" fill="#A8A29A"/>
+      <g fill="#F5F2EC"><circle cx="176" cy="112" r="22"/><circle cx="202" cy="104" r="24"/><circle cx="228" cy="113" r="20"/></g>
+      <ellipse cx="200" cy="240" rx="50" ry="32" fill="#F6E4DE"/>
+      <path d="M191 222 Q200 215 209 222 Q206 230 200 232 Q194 230 191 222 Z" fill="#E9A1A6"/>
+      <path d="M190 270 Q200 294 210 270 Z" fill="#F5F2EC" stroke="#D3CABC" stroke-width="3"/></g><!-- /head -->
+</svg>

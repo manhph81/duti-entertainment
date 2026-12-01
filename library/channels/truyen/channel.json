@@ -1,0 +1,42 @@
+{
+  "name": "Truyện Dài Tập",
+  "audience": "Một bạn 21 tuổi, sinh viên năm ba, tối nào cũng lướt TikTok trước khi ngủ, mê phim ngắn ngôn tình hài và đổi đời kiểu \"chàng khờ – tiểu thư\", hay xem liền nhiều tập và vào comment đoán diễn biến, đứng về phe nhân vật",
+  "voice": {
+    "tone": "Người dẫn truyện kể như đang kể cho bạn thân nghe; nhịp nhanh, hài duyên, có twist; thoại nhân vật ngắn, có tính cách; cảm xúc thật, không sến; kể bằng việc xảy ra, không hỏi người xem liên tục",
+    "words_use": [
+      "ai ngờ",
+      "đúng lúc đó"
+    ],
+    "words_never": [
+      "cực kỳ",
+      "ở phần trước",
+      "đón xem phần sau",
+      "nghiên cứu cho thấy",
+      "sự thật thứ",
+      "bài học rút ra",
+      "câu chuyện có thật"
+    ],
+    "never_claim": [
+      "câu chuyện có thật / dựa trên người thật",
+      "nhân vật là người nổi tiếng hay thương hiệu có thật",
+      "lời khuyên tình cảm, tâm lý, tài chính như kiến thức"
+    ],
+    "cta": "Hỏi người xem đoán tập sau hoặc đứng về phe nhân vật nào, rồi mời follow để xem tập tiếp"
+  },
+  "visual": {
+    "look": "cinematic photoreal, vertical 9:16, Vietnamese romantic comedy drama, expressive faces and clear action, contrast between a street food cart and a luxury villa, natural daylight and warm evening light, vivid but soft colors, shallow depth of field, subtle film grain, no text, no letters, no watermark",
+    "palette": "vàng nắng #F2C14E · đỏ gạch #C8553D · xanh ngọc #2A9D8F · trắng ngà #F6F1E9"
+  },
+  "tts_voice": null,
+  "hashtags": [
+    "#truyendaitap",
+    "#phimngan"
+  ],
+  "notes": "Kênh truyện hư cấu nhiều tập (series truyện: S06 Hợp Đồng Định Mệnh; S04, S05 là bản thử cùng ý tưởng, đã huỷ). Mỗi tập kể đúng diễn biến của tập, mở giữa tình huống, có ít nhất 1 twist, kết bằng cliffhanger của kế hoạch. Nhân vật nghèo / khờ / tiểu thư là nhân vật để thương, không để giễu. Không bạo lực, không cảnh nhạy cảm. Mặt nhân vật giữ nguyên qua các tập, trang phục theo cảnh.",
+  "defaults": {
+    "audience": "Gen Z Việt Nam 18–25 thích phim ngắn",
+    "duration_s": 60,
+    "music": "library",
+    "music_track": "lofi-chillhop-dem-khuya_acestep-ai.wav"
+  }
+}

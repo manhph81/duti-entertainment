@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "checkpoint",
+  "title": "Stage checkpoint",
+  "type": "object",
+  "required": ["job_id", "stage", "status", "updated_at", "artifacts"],
+  "additionalProperties": false,
+  "properties": {
+    "job_id": {"type": "string"},
+    "stage": {"type": "string"},
+    "status": {"enum": ["in_progress", "awaiting_human", "completed", "paused", "failed"]},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "human_approved": {"type": "boolean", "default": false, "description": "true only when a person approved the gate"},
+    "approved_by": {"enum": ["human", "auto"],
+                    "description": "who opened the gate: human, or auto (stage outside line.gates whose automatic QA passed)"},
+    "feedback": {"type": "string"},
+    "reason": {"type": "string", "description": "Machine reason code when paused/failed, e.g. claude_quota"},
+    "artifacts": {
+      "type": "object",
+      "description": "artifact name -> file path relative to the job directory",
+      "additionalProperties": {"type": "string"}
+    },
+    "cost_usd": {"type": "number", "minimum": 0},
+    "notes": {"type": "string"}
+  }
+}

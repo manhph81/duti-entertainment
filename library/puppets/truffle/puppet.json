@@ -1,0 +1,103 @@
+{
+  "id": "truffle",
+  "name": "Truffle",
+  "tagline": "Móng bùn / Trái tim vui vẻ",
+  "species": "heo con",
+  "personality": [
+    "vui tươi",
+    "tò mò",
+    "nghịch ngợm",
+    "tình cảm"
+  ],
+  "traits": [
+    "khăn tam giác ca rô xanh lá",
+    "móng dính bùn",
+    "mõm hồng to",
+    "đuôi xoăn"
+  ],
+  "description": "Chú heo con hồng vui tươi, mê đào bới khu vườn bằng những chiếc móng dính bùn, quàng khăn ca rô xanh lá",
+  "palette": {
+    "skin": "#F4B5B0",
+    "snout": "#EE9590",
+    "eyes": "#56657A",
+    "bandana": "#8FB56A",
+    "mud": "#6B4A35"
+  },
+  "rig": {
+    "face": {
+      "eyes": [
+        [
+          148,
+          188
+        ],
+        [
+          252,
+          188
+        ]
+      ],
+      "eye_r": 24,
+      "lid": "#F4B5B0",
+      "eye_color": "#56657A",
+      "brow_color": "#C97C78",
+      "mouth": [
+        200,
+        258
+      ],
+      "mouth_scale": 0.85,
+      "cheeks": [
+        [
+          116,
+          236
+        ],
+        [
+          284,
+          236
+        ]
+      ],
+      "temple": [
+        310,
+        152
+      ],
+      "head_top": [
+        292,
+        92
+      ]
+    },
+    "arms": {
+      "shoulders": [
+        [
+          108,
+          304
+        ],
+        [
+          292,
+          304
+        ]
+      ],
+      "chest": [
+        [
+          176,
+          336
+        ],
+        [
+          224,
+          336
+        ]
+      ],
+      "length": 105,
+      "width": 25,
+      "color": "#F2AFAA",
+      "paw": "#6B4A35"
+    }
+  },
+  "art": "art.svg",
+  "view_box": [
+    400,
+    480
+  ],
+  "status": "approved",
+  "source_sheet": "/mnt/c/Users/Administrator/Documents/AI/PROMPT/goc14.jpg",
+  "height_ratio": 0.36,
+  "voice": "Trúc Ly",
+  "voice_en": "af_heart"
+}

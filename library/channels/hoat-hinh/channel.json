@@ -1,0 +1,52 @@
+{
+  "name": "Hoạt hình",
+  "audience": "Học sinh và Gen Z 12–25 tuổi thích động vật và điều lạ; lướt TikTok / Shorts sau giờ học để cười một chút và biết thêm một điều thật, nhớ được để kể lại cho bạn; thích nhân vật dễ thương có tính cách riêng, không thích bị giảng bài",
+  "voice": {
+    "tone": "Một cảnh phim hoạt hình vui: các nhân vật nói chuyện VỚI NHAU trong một tình huống (khoe, cãi nhau, hiểu lầm, đùa), đúng tính cách từng nhân vật; điều thú vị có nguồn lộ ra trong câu chuyện, nói đúng phạm vi; không giảng bài, không nói với người xem",
+    "words_use": [
+      "chưa hết đâu",
+      "họ nhà tớ",
+      "cậu",
+      "tớ"
+    ],
+    "words_never": [
+      "cực kỳ",
+      "thần kỳ",
+      "chấn động",
+      "không thể tin được",
+      "Sự thật thứ nhất",
+      "hãy xem đến cuối",
+      "và đó mới là",
+      "cảm ơn bạn đã theo dõi video này",
+      "các bạn ơi",
+      "cùng tớ giải mã",
+      "bình luận",
+      "theo dõi kênh",
+      "tập sau",
+      "dưới video"
+    ],
+    "never_claim": [
+      "lời khuyên chăm sóc, cho ăn hay chữa bệnh thú cưng thay bác sĩ thú y",
+      "mọi loài đều như vậy khi nguồn chỉ nói vài loài",
+      "con số không có trong research (cân nặng mang được, tuổi thọ, tốc độ…)",
+      "động vật nghĩ hay cảm thấy như người (chỉ nhân vật hoạt hình nói, fact thì không)"
+    ],
+    "cta": "Trong thoại KHÔNG có lời kêu gọi: câu cuối là câu kết giữa các nhân vật. Lời mời comment con vật muốn xem tiếp và follow chỉ nằm ở caption"
+  },
+  "visual": {
+    "look": "flat 2D vector puppet cartoon, chibi animal characters with big eyes, soft pastel backgrounds (burrow, park, library, room, snowfield), clean shapes, no gradients on characters, bold white subtitles with dark outline, vertical 9:16",
+    "palette": "kem #F4EADA · nâu hạt dẻ #C98A4B · xanh trời #8FD0F0 · xanh cỏ #79BF5E · đỏ thư viện #A3423A"
+  },
+  "tts_voice": null,
+  "hashtags": [
+    "#hoathinh",
+    "#giaima"
+  ],
+  "notes": "Mỗi tập là một cảnh phim với 2–3 nhân vật rối (pipelines/animation.yaml): nhân vật tự kể về loài của mình là vui nhất (Niblet nhét hạt tới phồng má). Mở bằng một điều lạ nhân vật thấy trước mắt, rồi qua lại bằng câu ngắn; fact có nguồn lộ ra qua tình huống, nói 'vài loài', 'trong thí nghiệm' khi nguồn nói vậy. Nhân vật không bao giờ nói với người xem.",
+  "defaults": {
+    "audience": "Học sinh và Gen Z 12–25 tuổi thích động vật, xem hoạt hình ngắn để biết điều lạ",
+    "duration_s": 60,
+    "music": "library",
+    "music_track": "lofi-chillhop-dem-khuya_acestep-ai.wav"
+  }
+}

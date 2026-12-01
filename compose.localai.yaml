@@ -1,0 +1,13 @@
+# The X-Agent-Token file of the machine's local-ai-agent (ADR-0041 / ADR-0044). compose.yaml itself already points the
+# studio at local-ai-agent / Ollama on the machine (DUTI_LOCAL_AGENT_URL / DUTI_OLLAMA_URL in .env) and holds the WSL
+# bridge (profile local-ai-bridge). This file only mounts <local-ai-agent>/.logs, read-only:
+# `make compose-up` adds it by itself when that folder exists (tools/compose_files.py) — a missing folder would be made
+# by Docker as root on the machine. Plain `docker compose up`: COMPOSE_FILE=compose.yaml:compose.localai.yaml in .env,
+# or STUDIO_LOCAL_AGENT_TOKEN in .env instead. Other checkout: DUTI_LOCAL_AGENT_DIR.
+x-token: &token
+  volumes:
+    - ${DUTI_LOCAL_AGENT_DIR:-~/local-ai-agent}/.logs:/opt/local-ai-agent/.logs:ro
+
+services:
+  gateway: *token
+  creative: *token

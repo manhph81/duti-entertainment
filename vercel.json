@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "builds": [
+    { "src": "deploy/vercel-ui/api/proxy.js", "use": "@vercel/node" },
+    { "src": "ui/**", "use": "@vercel/static" },
+    { "src": "apps/game/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "headers": { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "SAMEORIGIN" },
+      "continue": true
+    },
+    { "src": "/ui/duti_pain\\.html", "headers": { "Content-Security-Policy": "sandbox allow-scripts allow-pointer-lock allow-modals" }, "continue": true },
+    { "src": "/ui/(.*)", "headers": { "Cache-Control": "public, max-age=0, must-revalidate" }, "continue": true },
+    { "src": "/", "status": 307, "headers": { "Location": "/ui/" } },
+    { "src": "/ui", "status": 307, "headers": { "Location": "/ui/" } },
+    { "src": "/ui/", "dest": "/ui/index.html" },
+    { "src": "/ui/(duti_pain\\.html|games/.+)", "dest": "/apps/game/$1" },
+    { "src": "/api/(.*)", "dest": "/deploy/vercel-ui/api/proxy.js?__p=/api/$1" },
+    { "src": "/remote/(.*)", "dest": "/deploy/vercel-ui/api/proxy.js?__p=/remote/$1" }
+  ]
+}

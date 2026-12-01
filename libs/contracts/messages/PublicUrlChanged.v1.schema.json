@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "PublicUrlChanged.v1",
+  "title": "PublicUrlChanged v1 — The public URL for LINE was set (null = removed)",
+  "type": "object",
+  "required": [
+    "type",
+    "version",
+    "id",
+    "at",
+    "job_id",
+    "source",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "PublicUrlChanged"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "job_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}$"
+    },
+    "source": {
+      "enum": [
+        "orchestrator",
+        "bff",
+        "edge"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

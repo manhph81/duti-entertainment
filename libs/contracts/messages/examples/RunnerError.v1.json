@@ -1,0 +1,12 @@
+{
+  "type": "RunnerError",
+  "version": 1,
+  "id": "3f2a9c1e0b7d4e58a6c1d2e3f4a5b6c7",
+  "at": "2026-12-01T05:52:22.172323Z",
+  "job_id": null,
+  "source": "edge",
+  "data": {
+    "loop": "runner",
+    "trace": "Traceback (most recent call last):\n  …\nValueError: x"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "PublishPost.v1",
+  "title": "PublishPost v1 — web UI (Đăng bài dialog) → orchestrator task \"publish\": post a job after the checklist was ticked. version may be left out by the old ui/ (= 1); the task checks the values (services/orchestrator/tasks.py)",
+  "type": "object",
+  "required": [
+    "job",
+    "to"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "job": {
+      "type": "string",
+      "pattern": "^\\d{4}$"
+    },
+    "to": {
+      "type": [
+        "string",
+        "array"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "caption": {
+      "type": [
+        "integer",
+        "string",
+        "null"
+      ]
+    },
+    "privacy": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "edits": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": [
+          "object",
+          "null"
+        ]
+      }
+    },
+    "at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "again": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "confirmed": {
+      "type": [
+        "boolean",
+        "string",
+        "integer",
+        "null"
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480">
+  <!-- the character's own art, cleaned by services/media/puppet_make.py; eyes, brows, mouths, effects, arms: the kit -->
+  <g id="back">
+    <path d="M250 424 Q330 440 352 380 Q372 316 330 296 Q298 284 296 316 Q296 340 324 336" stroke="#8A7330" stroke-width="22" fill="none" stroke-linecap="round"/>
+    <path d="M330 296 Q298 284 296 316 Q296 340 324 336" stroke="#3A2E22" stroke-width="22" fill="none" stroke-linecap="round"/>
+  </g><!-- /back -->
+  <g id="body">
+    <path d="M156 384 L152 444 L182 444 L184 384 Z" fill="#B08A38"/>
+    <path d="M216 384 L218 444 L248 444 L244 384 Z" fill="#B08A38"/>
+    <rect x="152" y="430" width="30" height="8" rx="3" fill="#B8322A"/>
+    <rect x="218" y="430" width="30" height="8" rx="3" fill="#B8322A"/>
+    <ellipse cx="166" cy="452" rx="22" ry="9" fill="#5A4632"/>
+    <ellipse cx="234" cy="452" rx="22" ry="9" fill="#5A4632"/>
+    <ellipse cx="200" cy="336" rx="76" ry="90" fill="#8A7330"/>
+    <ellipse cx="200" cy="350" rx="44" ry="66" fill="#F1E8D8"/>
+  </g><!-- /body -->
+  <g id="head">
+    <circle cx="104" cy="170" r="34" fill="#E8A898"/>
+    <circle cx="108" cy="170" r="20" fill="#F6CFC2"/>
+    <circle cx="296" cy="170" r="34" fill="#E8A898"/>
+    <circle cx="292" cy="170" r="20" fill="#F6CFC2"/>
+    <ellipse cx="200" cy="164" rx="90" ry="86" fill="#8A7330"/>
+    <path d="M140 92 Q170 74 200 80 Q230 74 260 92 Q230 88 200 96 Q170 88 140 92 Z" fill="#A28A42"/>
+    <path d="M118 178 Q114 126 160 124 Q186 124 200 146 Q214 124 240 124 Q286 126 282 178 Q280 232 200 250 Q120 232 118 178 Z" fill="#F1E8D8"/>
+    <path d="M176 200 Q200 190 224 200 Q228 222 200 228 Q172 222 176 200 Z" fill="#6E655C"/>
+    <ellipse cx="200" cy="203" rx="12" ry="7" fill="#2B2622"/>
+  </g><!-- /head -->
+</svg>

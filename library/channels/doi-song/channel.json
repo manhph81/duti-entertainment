@@ -1,0 +1,47 @@
+{
+  "name": "Đời Sống",
+  "audience": "Một bạn 23 tuổi mới đi làm năm đầu ở thành phố, lương khoảng 10 triệu, thuê trọ, hay cháy túi trước kỳ lương vì trà sữa, Shopee lúc buồn và vài khoản trả góp; muốn tự lo được cuộc sống mà không phải sống khổ, lướt TikTok buổi tối tìm một mẹo làm được ngay",
+  "voice": {
+    "tone": "Nhanh, gần gũi như bạn cùng phòng trọ kể chuyện; thực tế, có con số cụ thể của người lương 10 triệu; hơi bất ngờ; không giảng giải, không hù dọa, không phán xét chuyện tiêu tiền",
+    "words_use": [
+      "lương về là bay",
+      "thử ngay tháng này",
+      "nói thật nha"
+    ],
+    "words_never": [
+      "cực kỳ",
+      "làm giàu nhanh",
+      "chắc chắn sinh lời",
+      "không rủi ro",
+      "thu nhập thụ động dễ dàng",
+      "Sự thật thứ nhất",
+      "và đó mới là",
+      "hãy xem đến cuối",
+      "cảm ơn bạn đã đồng hành"
+    ],
+    "never_claim": [
+      "lời khuyên đầu tư cụ thể (mã cổ phiếu, coin, quỹ, sản phẩm ngân hàng)",
+      "cam kết lợi nhuận hay lãi suất chắc chắn",
+      "vay tiền / mở thẻ tín dụng để đầu tư",
+      "số liệu lãi suất, phí, thuế không có nguồn",
+      "một cách tiết kiệm đúng với mọi người"
+    ],
+    "cta": "Hỏi người xem 1 câu về chính túi tiền của họ (tháng này tiền đi đâu nhiều nhất, đã thử cách gì), rồi mời follow để xem phần sau"
+  },
+  "visual": {
+    "look": "warm cinematic photoreal, vertical 9:16, young Vietnamese city life, small rented apartment and street cafe, soft morning and golden-hour daylight, clean palette of warm beige, soft coral and fresh mint with charcoal accents, shallow depth of field, subtle film grain, no text, no letters, no watermark",
+    "palette": "be ấm #EFE4D6 · san hô #F08A6B · bạc hà #7FC8A9 · than chì #2F3437"
+  },
+  "tts_voice": null,
+  "hashtags": [
+    "#doisong"
+  ],
+  "notes": "Kênh đời sống cho người mới đi làm: tiền bạc, thói quen, công việc, nhà trọ (series đã làm: S01 Ví Dày Ví Mỏng). Mở bằng 1 cảnh cụ thể trong tháng của người lương 10 triệu (ngày 25 còn 300 nghìn, giỏ hàng Shopee lúc 1 giờ sáng), rồi mới tới quy tắc / con số. Mỗi video 1 việc làm được ngay. Số liệu phải có nguồn. Nhân vật An (kính đen) là gương mặt của kênh.",
+  "defaults": {
+    "audience": "Gen Z Việt Nam 18–25 mới đi làm",
+    "duration_s": 60,
+    "character": "an-kinh-den",
+    "music": "library",
+    "music_track": "lofi-chillhop-dem-khuya_acestep-ai.wav"
+  }
+}

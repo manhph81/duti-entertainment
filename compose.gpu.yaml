@@ -1,0 +1,10 @@
+# NVIDIA GPU for the studio stack (ADR-0040, ADR-0039 GĐ4): VieNeu (vieneu[cuda]), Whisper and Demucs then run on the
+# card, and AI images (mflux), AI music (ACE-Step) and character LoRA turn on (capability media.gpu_models, STUDIO_GPU).
+# Turn on with one line in .env:   COMPOSE_FILE=compose.yaml:compose.gpu.yaml
+# Needs an NVIDIA card + driver and Docker Desktop (WSL2) / NVIDIA Container Toolkit (Linux). Never on a Mac, and never on
+# a machine without the card: the gateway would not start. `init` cannot turn this on — compose reads it before running.
+services:
+  gateway:
+    gpus: all
+    environment:
+      STUDIO_GPU: nvidia

@@ -1,0 +1,334 @@
+# Duti Studio on Docker (ADR-0015 §2, ADR-0037): on a new machine (WSL2 or macOS) with only Docker installed
+#   git clone … && cd duti-entertainment && docker compose up        → web UI http://localhost:8080/ui/
+# No --profile, no make, no .env needed: the one-shot `init` container makes the local secrets and the volumes, the image
+# builds the Expo web app itself (Dockerfile stage `web`). Guide: docs/RUNBOOK.md §0.
+# Data = the source's projects/ + library/ (bind mounts, ADR-0038): one copy shared with the native studio (./run.sh)
+# — never run ./run.sh and this gateway at the same time. Containers run as the host user DUTI_UID:DUTI_GID
+# (default 1000:1000; another Linux uid → put DUTI_UID / DUTI_GID in .env). Docker-only state: volume duti-data.
+#   docker compose up -d temporal postgres s3        infra only (Temporal UI http://127.0.0.1:8233)
+#   docker compose run --rm check                     test suite inside the image (profile `check`)
+#   docker compose down                               stop (data stays in the volumes) · `down -v` also deletes the data
+# The containers run the `compose` profile (ADR-0011 / 0039 / 0040): cartoon render, voices (VieNeu), word-timed
+# subtitles (Whisper), beat split run here — their packages + models download on first use into the volume duti-models.
+# Claude CLI, AI images / music / LoRA and machine tools show as "đang tắt" (ADR-0039 GĐ4).
+# NVIDIA GPU: add `COMPOSE_FILE=compose.yaml:compose.gpu.yaml` to .env (compose.gpu.yaml).
+# AI local = the local-ai-agent already running on this machine: compose.localai.yaml (ADR-0041); off without it.
+# Every port listens on 127.0.0.1 only — the gateway trusts the host's browser because of that (DUTI_LOCAL_CLIENTS).
+# Host ports avoid the usual ones (another Postgres on 5432 is common, e.g. local-ai-agent; WSL mirrored networking
+# reserves Windows' excluded ranges such as 55xxx without an error) and can be changed in .env: DUTI_UI_PORT,
+# DUTI_PUBLIC_PORT, DUTI_TEMPORAL_PORT, DUTI_TEMPORAL_UI_PORT, DUTI_POSTGRES_PORT, DUTI_S3_PORT.
+# Local-only credentials are made by `init` for this compose stack only — never reuse them on AWS (Secrets Manager there).
+
+name: duti
+
+x-worker-env: &worker-env
+  DUTI_PROFILE: compose
+  TEMPORAL_ADDRESS: temporal:7233
+  TEMPORAL_NAMESPACE: default
+  DATABASE_URL_FILE: /run/secrets/database_url
+  DUTI_SERVICE_TOKEN_FILE: /run/secrets/service_token
+  S3_ENDPOINT_URL: http://s3:8333
+  S3_BUCKET: duti-local
+  STUDIO_DATA_DIR: /var/lib/duti/projects
+  STUDIO_MUSIC_DIR: /app/library/music
+  STUDIO_LEARNINGS: /app/library/learnings.md
+  STUDIO_LOCAL_CONFIG: /var/lib/duti/state/studio.local.yaml
+  DUTI_TOKENS_FILE: /var/lib/duti/state/tokens.env
+  # Claude Code CLI login (engine claude, ADR-0039 GĐ4): once with `docker compose exec -it gateway claude`, kept here
+  CLAUDE_CONFIG_DIR: /var/lib/duti/state/claude
+  # AI local = local-ai-agent / Ollama running natively on the machine (ADR-0041 / ADR-0044). Own DUTI_* names: a native
+  # .env shared with ./run.sh keeps STUDIO_LOCAL_AGENT_URL=127.0.0.1, which means this container itself here.
+  STUDIO_LOCAL_AGENT_URL: ${DUTI_LOCAL_AGENT_URL:-http://host.docker.internal:8888}
+  STUDIO_OLLAMA_URL: ${DUTI_OLLAMA_URL:-http://host.docker.internal:11434}
+  STUDIO_LOCAL_AGENT_DIR: /opt/local-ai-agent
+  # the app's folder picker (PROMPT folder of cartoons, ADR-0035) starts at the machine folder mounted below
+  DUTI_BROWSE_ROOTS: /mnt/host-prompt
+  HOME: /tmp
+  XDG_CACHE_HOME: /tmp/.cache
+  DUTI_RPC_HOST: "0.0.0.0"
+  DUTI_SVC_CATALOG_URL: http://catalog:8101
+  DUTI_SVC_NOTIFY_URL: http://notify:8102
+  DUTI_SVC_QA_URL: http://qa:8103
+  DUTI_SVC_PUBLISH_URL: http://publish:8104
+  DUTI_SVC_CREATIVE_URL: http://creative:8105
+  DUTI_SVC_BEAT_URL: http://beat:8106
+  DUTI_SVC_MEDIA_URL: http://media:8107
+  DUTI_SVC_EDGE_URL: http://gateway:8108
+  DUTI_SVC_ORCHESTRATOR_URL: http://gateway:8109
+
+x-app: &app
+  # built once per `up` by `init` (same image); `never` = use that local image, never look for it on a registry
+  image: duti/app:local
+  pull_policy: never
+  # ADR-0038: the host user, so projects/ + library/ of the source (shared with the native studio) stay writable
+  user: "${DUTI_UID:-1000}:${DUTI_GID:-1000}"
+  env_file:
+    - path: .env
+      required: false
+  environment: *worker-env
+  volumes:
+    - duti-data:/var/lib/duti
+    - ./projects:/var/lib/duti/projects
+    - ./library:/app/library
+    # game voice (./scripts/game_voice.sh / "Tạo giọng đọc AI"): written next to the game and served from there — the
+    # image is read-only ("Read-only file system", 2026-12-08); one copy with the native studio as projects/ (ADR-0038)
+    - ./apps/game/games:/app/apps/game/games
+    # config/ of the machine, like ./run.sh (ADR-0044 compose = local): Trạng thái → Engine & model writes studio.yaml
+    # (file + temp file + rename, so the folder, not the file) — the image copy is read-only (500 on save, 2026-12-10)
+    - ./config:/app/config
+    - duti-models:/app/models          # packages + models downloaded on first use (ADR-0040)
+    - duti-secrets:/run/secrets:ro
+    # PROMPT folder of cartoons on the machine (ADR-0044): DUTI_PROMPT_HOST_DIR in .env, then pick it in the app under
+    # "Thư mục của máy". Default = library/ (always there: Docker never makes a root-owned folder on the machine)
+    - ${DUTI_PROMPT_HOST_DIR:-./library}:/mnt/host-prompt:ro
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  read_only: true
+  tmpfs:
+    - /tmp
+  # headless Chrome of cartoon renders wants ≥ 256 MB of /dev/shm (Docker gives 64 MB) — ADR-0039
+  shm_size: 512m
+  restart: unless-stopped
+  depends_on: &app-deps
+    init:
+      condition: service_completed_successfully
+    temporal:
+      condition: service_healthy
+    postgres:
+      condition: service_healthy
+    s3:
+      condition: service_started
+
+x-health: &health
+  interval: 10s
+  timeout: 5s
+  retries: 30
+  start_period: 20s
+
+services:
+  # One-shot: secrets of this stack, data folders, library seed (tools/compose_init.py). Exits 0; the rest waits for it.
+  init:
+    build:
+      context: .
+      # runtime + Node, HyperFrames, headless Chrome: cartoon renders run in the container (ADR-0039)
+      target: studio
+    image: duti/app:local
+    # always (re)build on `up`: an older duti/app:local left on the machine must never run new compose.yaml (cache = seconds).
+    # Only this service builds; the 8 app services reuse the image (one build instead of nine).
+    pull_policy: build
+    # root only to hand the volumes to the app user DUTI_UID (a volume made by an older image is root-owned); exits at once
+    user: "0:0"
+    command: ["python", "tools/compose_init.py"]
+    environment:
+      DUTI_UID: ${DUTI_UID:-1000}
+      DUTI_GID: ${DUTI_GID:-1000}
+    volumes:
+      - duti-data:/var/lib/duti
+      - ./projects:/var/lib/duti/projects
+      - ./library:/app/library
+      - duti-models:/app/models
+      - duti-secrets:/var/lib/duti-secrets
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: "no"
+
+  temporal:
+    image: temporalio/temporal:latest@sha256:b228dadf9cdb6c7c02a1394b89dd76f827aac9760e458fce42f0899a10141225
+    # The image runs as user `temporal` (uid 1000): keep the DB in its home, which a fresh named volume inherits
+    # ownership from. A volume at a path missing from the image (e.g. /data) is root-owned → "unable to open database file".
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/home/temporal/temporal.db", "--ui-port", "8233"]
+    ports:
+      - "127.0.0.1:${DUTI_TEMPORAL_PORT:-7233}:7233"
+      - "127.0.0.1:${DUTI_TEMPORAL_UI_PORT:-8233}:8233"
+    volumes:
+      - temporal-home:/home/temporal
+    restart: unless-stopped
+    healthcheck:
+      <<: *health
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "127.0.0.1:7233"]
+
+  postgres:
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    environment:
+      POSTGRES_USER: duti
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_DB: duti
+    ports:
+      - "127.0.0.1:${DUTI_POSTGRES_PORT:-15432}:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - duti-secrets:/run/secrets:ro
+    restart: unless-stopped
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U duti -d duti"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  s3:
+    # S3-compatible stand-in for Cloudflare R2 (SeaweedFS, Apache-2.0). MinIO images are no longer publicly pullable.
+    image: chrislusf/seaweedfs:latest@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333"]
+    ports:
+      - "127.0.0.1:${DUTI_S3_PORT:-18333}:8333"
+    volumes:
+      - s3:/data
+    restart: unless-stopped
+
+  check:
+    build:
+      context: .
+      target: test
+    image: duti/app:test
+    command: ["uv", "run", "--frozen", "pytest", "-q"]
+    profiles: ["check"]
+
+  # App services (PLAN G6.3, ADR-0015 / ADR-0024): one container per service, shared image `duti/app:local`.
+  catalog:
+    <<: *app
+    command: ["python", "-m", "services.catalog.serve", "--port", "8101"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "tools/compose_health.py", "http://127.0.0.1:8101/healthz"]
+
+  notify:
+    <<: *app
+    command: ["python", "-m", "services.notify.serve", "--port", "8102"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "tools/compose_health.py", "http://127.0.0.1:8102/healthz"]
+
+  qa:
+    <<: *app
+    command: ["python", "-m", "services.qa.serve", "--port", "8103"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "tools/compose_health.py", "http://127.0.0.1:8103/healthz"]
+
+  publish:
+    <<: *app
+    command: ["python", "-m", "services.publish.serve", "--port", "8104"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "tools/compose_health.py", "http://127.0.0.1:8104/healthz"]
+
+  creative:
+    <<: *app
+    command: ["python", "-m", "services.creative.serve", "--port", "8105"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "tools/compose_health.py", "http://127.0.0.1:8105/healthz"]
+
+  beat:
+    <<: *app
+    command: ["python", "-m", "services.beat.serve", "--port", "8106"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "tools/compose_health.py", "http://127.0.0.1:8106/healthz"]
+
+  media:
+    <<: *app
+    command: ["python", "-m", "services.media.serve", "--port", "8107"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "tools/compose_health.py", "http://127.0.0.1:8107/healthz"]
+
+  # bff + edge + orchestrator (Temporal worker) in one process (ADR-0025 / ADR-0028); serves the Expo web app at /ui/.
+  gateway:
+    <<: *app
+    command: ["python", "-m", "services.bff.serve", "--port", "8080", "--public-port", "8081"]
+    # renders, voices, Whisper, beat split, AI images / music run as children of the gateway: a runaway one is killed in
+    # here (the step fails with an error) instead of filling the WSL2 / Docker Desktop VM until it freezes — job 0054,
+    # 2026-12-08: an 11-minute render took > 11 GB and WSL froze. Bigger machine / bigger model: DUTI_GATEWAY_MEM in .env
+    mem_limit: ${DUTI_GATEWAY_MEM:-10g}
+    environment:
+      DUTI_PROFILE: compose
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: default
+      DATABASE_URL_FILE: /run/secrets/database_url
+      DUTI_SERVICE_TOKEN_FILE: /run/secrets/service_token
+      S3_ENDPOINT_URL: http://s3:8333
+      S3_BUCKET: duti-local
+      STUDIO_DATA_DIR: /var/lib/duti/projects
+      STUDIO_MUSIC_DIR: /app/library/music
+      STUDIO_LEARNINGS: /app/library/learnings.md
+      STUDIO_LOCAL_CONFIG: /var/lib/duti/state/studio.local.yaml
+      DUTI_TOKENS_FILE: /var/lib/duti/state/tokens.env
+      CLAUDE_CONFIG_DIR: /var/lib/duti/state/claude   # Claude Code login, on the volume (ADR-0039 GĐ4)
+      STUDIO_LOCAL_AGENT_URL: ${DUTI_LOCAL_AGENT_URL:-http://host.docker.internal:8888}   # ADR-0044 (see x-worker-env)
+      STUDIO_OLLAMA_URL: ${DUTI_OLLAMA_URL:-http://host.docker.internal:11434}
+      STUDIO_LOCAL_AGENT_DIR: /opt/local-ai-agent
+      DUTI_BROWSE_ROOTS: /mnt/host-prompt
+      HOME: /tmp
+      XDG_CACHE_HOME: /tmp/.cache
+      STUDIO_LISTEN: "0.0.0.0"
+      DUTI_PUBLIC_LISTEN: "0.0.0.0"
+      # the host's browser arrives from the network gateway (Docker Desktop: 192.168.65.1) — ports are 127.0.0.1-only
+      DUTI_LOCAL_CLIENTS: "gateway 192.168.65.1"
+      DUTI_LAN_LISTEN_PORT: "8082"              # ADR-0045: never trusted, see ports
+      DUTI_UI_APP: ${DUTI_UI_APP:-expo}
+      DUTI_RPC_HOST: "0.0.0.0"
+      DUTI_SVC_EDGE_PORT: "8108"
+      DUTI_SVC_ORCHESTRATOR_PORT: "8109"
+      DUTI_SVC_CATALOG_URL: http://catalog:8101
+      DUTI_SVC_NOTIFY_URL: http://notify:8102
+      DUTI_SVC_QA_URL: http://qa:8103
+      DUTI_SVC_PUBLISH_URL: http://publish:8104
+      DUTI_SVC_CREATIVE_URL: http://creative:8105
+      DUTI_SVC_BEAT_URL: http://beat:8106
+      DUTI_SVC_MEDIA_URL: http://media:8107
+    ports:
+      - "127.0.0.1:${DUTI_UI_PORT:-8080}:8080"
+      - "127.0.0.1:${DUTI_PUBLIC_PORT:-8081}:8081"
+      # LAN port (ADR-0045): same app, but every browser logs in (STUDIO_REMOTE_PASSWORD) — Docker's NAT hides the real
+      # client address, so this port is never "this machine". Only 127.0.0.1 unless DUTI_LAN_BIND=0.0.0.0 in .env
+      - "${DUTI_LAN_BIND:-127.0.0.1}:${DUTI_LAN_PORT:-8082}:8082"
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "tools/compose_health.py", "http://127.0.0.1:8080/healthz"]
+    depends_on:
+      <<: *app-deps
+      catalog:
+        condition: service_healthy
+      notify:
+        condition: service_healthy
+      qa:
+        condition: service_healthy
+      publish:
+        condition: service_healthy
+      creative:
+        condition: service_healthy
+      beat:
+        condition: service_healthy
+      media:
+        condition: service_healthy
+
+  # Docker Engine native in WSL / Linux (not Docker Desktop): local-ai-agent and Ollama listen on 127.0.0.1 only; this
+  # forwards the Docker bridge IP (docker0 = host.docker.internal) to them — never 0.0.0.0, nothing opens to the LAN (tools/local_ai_bridge.py).
+  local-ai-bridge:
+    image: duti/app:local
+    pull_policy: never
+    network_mode: host
+    user: "${DUTI_UID:-1000}:${DUTI_GID:-1000}"
+    command: ["python", "tools/local_ai_bridge.py"]
+    environment:
+      DUTI_BRIDGE_IFACE: ${DUTI_BRIDGE_IFACE:-docker0}
+      DUTI_BRIDGE_IP: ${DUTI_BRIDGE_IP:-}
+    read_only: true
+    restart: unless-stopped
+    profiles: ["local-ai-bridge"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+volumes:
+  temporal-home:
+  postgres:
+  s3:
+  duti-data:
+  duti-models:
+  duti-secrets:
