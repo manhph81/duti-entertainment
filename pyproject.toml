@@ -1,0 +1,15 @@
+[project]
+name = "duti-entertainment"
+version = "0.0.1"
+description = "Duti Entertainment: orchestrator + saga services, ported 1:1 from AI-film-studio"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv]
+package = false
