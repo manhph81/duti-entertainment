@@ -134,7 +134,7 @@ services:
     restart: "no"
 
   temporal:
-    image: temporalio/temporal:latest@sha256:b228dadf9cdb6c7c02a1394b89dd76f827aac9760e458fce42f0899a10141225
+    image: temporalio/temporal:latest@sha256:ab03d4a30532dab7c630599232e4c85b860e8bc874e0d3cb839855d7c373ac00
     # The image runs as user `temporal` (uid 1000): keep the DB in its home, which a fresh named volume inherits
     # ownership from. A volume at a path missing from the image (e.g. /data) is root-owned → "unable to open database file".
     command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/home/temporal/temporal.db", "--ui-port", "8233"]
