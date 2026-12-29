@@ -172,7 +172,7 @@ services:
 
   s3:
     # S3-compatible stand-in for Cloudflare R2 (SeaweedFS, Apache-2.0). MinIO images are no longer publicly pullable.
-    image: chrislusf/seaweedfs:latest@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d
+    image: chrislusf/seaweedfs:latest@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef
     command: ["server", "-dir=/data", "-s3", "-s3.port=8333"]
     ports:
       - "127.0.0.1:${DUTI_S3_PORT:-18333}:8333"
