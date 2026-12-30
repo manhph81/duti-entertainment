@@ -1380,3 +1380,26 @@ STATIC_PATCHES['schemas/brief.schema.json'] = [*STATIC_PATCHES['schemas/brief.sc
 STATIC_PATCHES['schemas/puppet.schema.json'] = [*STATIC_PATCHES.get('schemas/puppet.schema.json', []),   # ADR-0062
     ('    "voice": {\n      "type": "string",\n      "maxLength": 40,\n      "description": "suggested VieNeu voice"\n    },\n',
      '    "voice": {\n      "type": "string",\n      "maxLength": 40,\n      "description": "suggested VieNeu voice"\n    },\n    "voice_en": {\n      "type": "string",\n      "pattern": "^[ab][fm]_[a-z]{2,20}$",\n      "description": "Kokoro voice for an English cartoon (ADR-0062), e.g. af_heart, am_michael, bf_emma"\n    },\n')]
+# ADR-0065 (music-lyric) · ADR-0068 (Facebook Reel, link url): declared 2026-12-30, the files already had them
+STATIC_PATCHES['schemas/beat.schema.json'] = [*STATIC_PATCHES.get('schemas/beat.schema.json', []),
+    ('            "youtube"\n',
+     '            "youtube",\n            "facebook"\n'),
+    ('        },\n        "url": {\n',
+     '        },\n        "source_id": {\n          "type": "string",\n          "pattern": "^\\\\d{5,30}$"\n        },\n        "url": {\n'),
+    ('          "pattern": "^https://www\\\\.youtube\\\\.com/watch\\\\?v=[A-Za-z0-9_-]{11}$"\n',
+     '          "pattern": "^https://(www\\\\.youtube\\\\.com/watch\\\\?v=[A-Za-z0-9_-]{11}|www\\\\.facebook\\\\.com/reel/\\\\d{5,30})$"\n')]
+STATIC_PATCHES['schemas/brief.schema.json'] = [*STATIC_PATCHES.get('schemas/brief.schema.json', []),
+    ('    "pipeline": {"enum": ["shorts-viral", "animation", "story-dub"], "description": "pipelines/<name>.yaml (default shorts-viral) · story-dub = lồng tiếng truyện lên video YouTube (ADR-0059)"},\n',
+     '    "pipeline": {"enum": ["shorts-viral", "animation", "story-dub", "music-lyric"], "description": "pipelines/<name>.yaml (default shorts-viral) · story-dub = lồng tiếng truyện (ADR-0059) · music-lyric = lồng nhạc + chạy lyric (ADR-0065)"},\n'),
+    ('    "aspect": {"enum": ["9:16", "16:9"], "description": "animation, story-dub: video format (default 9:16)"},\n',
+     '    "aspect": {"enum": ["9:16", "16:9"], "description": "animation, story-dub, music-lyric: video format (default 9:16)"},\n'),
+    ('        "video_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{11}$"},\n        "beat_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,40}$"},\n',
+     '        "video_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{11}$"},\n        "url": {"type": "string", "pattern": "^https://"},\n        "beat_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,40}$"},\n'),
+    ('      "oneOf": [{"required": ["video_id"]}, {"required": ["beat_id"]}],\n',
+     '      "oneOf": [{"required": ["video_id"]}, {"required": ["url"]}, {"required": ["beat_id"]}],\n'),
+    ('      "dependentSchemas": {"music_track": {"required": ["music"], "properties": {"music": {"const": "library"}}}}\n    }\n',
+     '      "dependentSchemas": {"music_track": {"required": ["music"], "properties": {"music": {"const": "library"}}}}\n    },\n    "music_lyric": {\n      "type": "object", "additionalProperties": false, "required": ["bg_kind", "licence", "audio_kind", "lyric_style"],\n      "description": "music-lyric (ADR-0065): background video or single image + music track + lyric display preset",\n      "properties": {\n        "bg_kind": {"enum": ["youtube", "beat", "upload_video", "upload_image"]},\n        "video_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{11}$"},\n        "url": {"type": "string", "pattern": "^https://"},\n        "beat_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,40}$"},\n        "bg_file": {"type": "string", "minLength": 1, "maxLength": 140},\n        "audio_kind": {"enum": ["video", "library", "upload"]},\n        "music_track": {"type": "string", "pattern": "^[\\\\w .()-]{1,120}\\\\.(wav|mp3|m4a|flac|ogg)$"},\n        "audio_file": {"type": "string", "pattern": "^[\\\\w .()-]{1,120}\\\\.(wav|mp3|m4a|flac|ogg|mp4|mov|webm)$"},\n        "lyric_style": {"enum": ["typewriter_left", "karaoke_amber", "scroll_3line", "pop_center", "minimal_box"]},\n        "lyric_pos": {"enum": ["auto", "top", "middle", "bottom"]},\n        "strip_accents": {"type": "boolean"},\n        "overlay_dim": {"type": "number", "minimum": 0, "maximum": 0.7},\n        "ken_burns": {"type": "boolean"},\n        "fit_mode": {"enum": ["blur", "crop"]},\n        "music_db": {"type": "number", "minimum": -24, "maximum": 0},\n        "start_s": {"type": "number", "minimum": 0},\n        "end_s": {"type": "number", "exclusiveMinimum": 0},\n        "licence": {"enum": ["mine", "licensed", "private"]}\n      }\n    }\n'),
+    ('     "then": {"required": ["dub"], "not": {"required": ["mode"]}}, "else": {"not": {"required": ["dub"]}}}\n',
+     '     "then": {"required": ["dub"], "not": {"required": ["mode"]}}, "else": {"not": {"required": ["dub"]}}},\n    {"if": {"required": ["pipeline"], "properties": {"pipeline": {"const": "music-lyric"}}},\n     "then": {"required": ["music_lyric"], "not": {"required": ["mode"]}}, "else": {"not": {"required": ["music_lyric"]}}}\n'),
+    ('                   {"required": ["pipeline"], "properties": {"pipeline": {"const": "story-dub"}}}]},\n',
+     '                   {"required": ["pipeline"], "properties": {"pipeline": {"enum": ["story-dub", "music-lyric"]}}}]},\n')]

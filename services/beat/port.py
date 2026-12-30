@@ -1,6 +1,6 @@
 """BeatPort adapter, in-process (ADR-0018 §2): each method calls the function it is named after.
 
-Generated: python tools/arch/gen_port.py beat Beat services.beat.beat:add_file:beat_add_file services.beat.beat:add_link:beat_add_link services.beat.beat:add_take:beat_add_take services.beat.beat:delete:beat_delete services.beat.beat:delete_take:beat_delete_take services.beat.beat:history:beat_history services.beat.beat:item:beat_item services.beat.beat:items:beat_items services.beat.beat:lyrics:beat_lyrics services.beat.beat:lyrics_text:beat_lyrics_text services.beat.beat:save_lyrics:beat_save_lyrics services.beat.beat:set_pitch_scored:beat_set_pitch_scored services.beat.beat:set_singer:beat_set_singer services.beat.beat:status:beat_status services.beat.beat:takes:beat_takes services.beat.beat:to_library:beat_to_library services.beat.lyrics:to_lrc:lyrics_to_lrc services.beat.beat:choose_version:beat_choose_version
+Generated: python tools/arch/gen_port.py beat Beat services.beat.beat:add_file:beat_add_file services.beat.beat:add_link:beat_add_link services.beat.beat:add_take:beat_add_take services.beat.beat:delete:beat_delete services.beat.beat:delete_take:beat_delete_take services.beat.beat:history:beat_history services.beat.beat:item:beat_item services.beat.beat:items:beat_items services.beat.beat:lyrics:beat_lyrics services.beat.beat:lyrics_text:beat_lyrics_text services.beat.beat:save_lyrics:beat_save_lyrics services.beat.beat:set_pitch_scored:beat_set_pitch_scored services.beat.beat:set_singer:beat_set_singer services.beat.beat:status:beat_status services.beat.beat:takes:beat_takes services.beat.beat:to_library:beat_to_library services.beat.lyrics:to_lrc:lyrics_to_lrc services.beat.beat:choose_version:beat_choose_version services.beat.lyrics:align:lyrics_align services.beat.lyrics:group:lyrics_group
 Module attributes are looked up at call time, so a test that patches the function still applies."""
 
 from __future__ import annotations
@@ -63,3 +63,9 @@ class BeatAdapter:
 
     def beat_choose_version(self, bid, key):
         return _beat.choose_version(bid, key)
+
+    def lyrics_align(self, lines, heard):
+        return _lyrics.align(lines, heard)
+
+    def lyrics_group(self, heard, pause=None):
+        return _lyrics.group(heard, pause)

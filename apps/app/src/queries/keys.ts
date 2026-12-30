@@ -23,6 +23,9 @@ export const keys = {
     /** lồng tiếng truyện (ADR-0059): source.json / lines.json of the job (under 'jobs': refreshed with the job) */
     dubSource: (id: string, v: string | number | null | undefined) => ['jobs', 'dub', id, 'source', v ?? ''] as const,
     dubLines: (id: string, v: string | number | null | undefined) => ['jobs', 'dub', id, 'lines', v ?? ''] as const,
+    /** lồng nhạc + lyric (ADR-0065): source.json / words.json of the job */
+    lyricSource: (id: string, v: string | number | null | undefined) => ['jobs', 'music-lyric', id, 'source', v ?? ''] as const,
+    lyricWords: (id: string, v: string | number | null | undefined) => ['jobs', 'music-lyric', id, 'words', v ?? ''] as const,
   },
   events: (p: EventParams) => ['events', p] as const,
   tasks: {

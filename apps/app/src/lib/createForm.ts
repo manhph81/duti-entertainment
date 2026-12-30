@@ -18,10 +18,11 @@ export const LANGUAGES: { value: VideoLanguage; label: string; hint: string }[] 
   { value: 'vi', label: '🇻🇳 Tiếng Việt', hint: 'Lời đọc, phụ đề, caption tiếng Việt (giọng VieNeu).' },
   { value: 'en', label: '🇬🇧 English', hint: 'Lời đọc, phụ đề, chữ trên cảnh, caption tiếng Anh (giọng Kokoro). Ý tưởng / sườn nhập tiếng Anh hay tiếng Việt đều được.' },
 ];
+const KOKORO_LIBRARY = 'Kokoro · English';
 export const VOICE_LIBRARY_NAMES: Record<string, string> = {
   vieneu: 'VieNeu-TTS',
   zerotts: 'ZeroTTS',
-  kokoro: 'Kokoro · English',
+  kokoro: KOKORO_LIBRARY,
 };
 
 export interface VoiceChoice {
@@ -233,7 +234,7 @@ export function longEstimate(seconds: number, syllablesPerS = 4.75, language: Vi
 
 /** TTS voices grouped by library (VieNeu-TTS, ZeroTTS, Kokoro · English); English video uses Kokoro only (ADR-0049) */
 export const voicesOf = (data: VoicesResponse | null | undefined, language: VideoLanguage = 'vi'): VoiceChoice[] => {
-  const kokoro = KOKORO_VOICES.map((v) => ({ ...v, group: VOICE_LIBRARY_NAMES.kokoro, provider: 'kokoro' }));
+  const kokoro = KOKORO_VOICES.map((v) => ({ ...v, group: KOKORO_LIBRARY, provider: 'kokoro' }));
   if (language === 'en') return kokoro;
   const lists = data?.lists ?? {};
   const active = data?.tts?.provider || 'vieneu';

@@ -32,6 +32,11 @@ def path() -> Path:
     return data_dir() / "_devices" / STORE
 
 
+def staging_dir() -> Path:
+    """Files uploaded for a music-lyric job before the job exists (ADR-0065); POST /api/jobs moves them into it."""
+    return data_dir() / "_staging" / "music-lyric"
+
+
 def _hash(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 

@@ -7,6 +7,7 @@ import type { Brief, DubOptionsBody, EnginePlanBody, MusicLicenceBody, NewJobBod
 export type { NewJobBody, JobActionBody, PublishAutoBody } from './types.gen';
 /** lồng tiếng truyện (ADR-0059): projects/<job>/source.json · lines.json */
 export type { DubLines, DubMusicBody, DubOptionsBody, Source as DubSource } from './types.gen';
+export type { MusicLyricStyleEditBody, MusicLyricWordsEditBody } from './types.gen';
 
 /** Tabs of "Video của tôi" (services/bff/api.py TABS) + "all". */
 export const JOB_VIEWS = ['all', 'running', 'pending', 'review', 'paused', 'done', 'failed', 'draft', 'cancelled'] as const;
@@ -1254,6 +1255,13 @@ export type MusicLyricOptions = {
   end_s?: number | null;
   licence: DubLicence;
 };
+
+/** projects/<job>/source.json of a music-lyric job (services/media/music_lyric.py source) */
+export interface MusicLyricSource { bg_type: string; bg_file: string; audio_file: string; duration_s: number }
+
+/** projects/<job>/assets/voice/words.json of a music-lyric job: the timed lines, and where they come from */
+export interface MusicLyricLine { start: number; end: number; text: string }
+export interface MusicLyricWords { lines: MusicLyricLine[]; source?: string }
 
 export type MusicLyricJobBody = Omit<NewJobBody, 'pipeline' | 'aspect' | 'story' | 'dub'> & {
   pipeline: 'music-lyric';

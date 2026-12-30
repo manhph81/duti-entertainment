@@ -4,7 +4,9 @@
 // the lines = PUT /api/jobs/{id}/steps/lines (saveStep of ./jobs); nhạc nền = PUT /api/jobs/{id}/dub/music (ADR-0061).
 import { ApiError, get, send, upload } from './client';
 import { outlineFromFile } from './series';
-import type { DubLines, DubMusicBody, DubSource } from './types';
+import type {
+  DubLines, DubMusicBody, DubSource, MusicLyricSource, MusicLyricStyleEditBody, MusicLyricWords, MusicLyricWordsEditBody,
+} from './types';
 
 const enc = encodeURIComponent;
 
@@ -35,3 +37,21 @@ export const setDubMusic = (id: string, body: DubMusicBody) =>
 /** ADR-0065: stage a background image/video, audio track, or .lrc/.srt/.txt lyrics before creating a music-lyric job */
 export const uploadMusicLyricFile = (file: Blob & { name: string }, kind: 'bg' | 'audio' | 'lyrics') =>
   upload<{ kind: string; file?: string; name: string; text?: string; size?: number }>('/music-lyric/upload', file, { kind, name: file.name });
+
+/** ADR-0065: the background + song a music-lyric job prepared, null while the step has not run */
+export const lyricSource = (id: string) => jobJson<MusicLyricSource>(id, 'source.json');
+
+/** ADR-0065: the timed lines of the song, null while the step has not run */
+export const lyricWords = (id: string) => jobJson<MusicLyricWords>(id, 'assets/voice/words.json');
+
+/** ADR-0065: run a step again (source | align | render); the steps after it go back to "chưa làm" */
+export const redoMusicLyric = (id: string, stage: string) =>
+  send<{ reply: string }>('post', `/jobs/${enc(id)}/music-lyric/redo?stage=${enc(stage)}`);
+
+/** ADR-0065: the lines edited by hand → the video is rendered again */
+export const saveLyricWords = (id: string, body: MusicLyricWordsEditBody) =>
+  send<{ reply: string }>('put', `/jobs/${enc(id)}/music-lyric/words`, body);
+
+/** ADR-0065: another lyric style / position → the video is rendered again */
+export const saveLyricStyle = (id: string, body: MusicLyricStyleEditBody) =>
+  send<{ reply: string }>('put', `/jobs/${enc(id)}/music-lyric/style`, body);

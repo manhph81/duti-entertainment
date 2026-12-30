@@ -484,14 +484,16 @@ def render(job_id: str, log=print) -> dict:
     return report(job, out, need, size, extra, time.time() - t0)
 
 
-def report(job: Path, out: Path, need: float, size: tuple[int, int], extra: list[dict], elapsed: float | None = None) -> dict:
+def report(job: Path, out: Path, need: float, size: tuple[int, int], extra: list[dict], elapsed: float | None = None,
+           length_of: str = f"lời + {LEAD_S + TAIL_S:g} s") -> dict:
+    """Measure the rendered file → render_report.json. `length_of` = what `need` is (music-lyric: the song, ADR-0065)."""
     from services.media.compose import ff, loudness
     W, H = size
     info, loud = ffprobe(out), loudness(out)
     dur = float(info.get("duration") or 0)
     checks = [
         {"name": f"Độ phân giải {W}×{H}", "pass": (info.get("width"), info.get("height")) == (W, H), "value": f"{info.get('width')}×{info.get('height')}"},
-        {"name": f"Thời lượng = lời + {LEAD_S + TAIL_S:g} s ± {DURATION_TOL_S:g} s ({need:.1f} s)", "pass": abs(dur - need) <= DURATION_TOL_S,
+        {"name": f"Thời lượng = {length_of} ± {DURATION_TOL_S:g} s ({need:.1f} s)", "pass": abs(dur - need) <= DURATION_TOL_S,
          "value": f"{dur:.2f}s"},
         {"name": f"Khung hình {FPS} fps", "pass": abs((info.get("fps") or 0) - FPS) < 0.01, "value": f"{info.get('fps')} fps"},
         {"name": "Có âm thanh 48 kHz", "pass": info.get("sample_rate") == 48000, "value": str(info.get("sample_rate"))},

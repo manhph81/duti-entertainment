@@ -105,7 +105,6 @@ creative:
   model: "qwen3:14b"             # local-ai: trống = Ollama theo máy | qwen3:8b | api:<account_id>:<model_id>
   stages: {}                 # theo bước: research: {engine: local, model: "…"}
   fallback_models: ["api:21de53b9b6bb4078823f033f1533a95a:gemini-3.7-flash", "api:3e36b9438f374e30a5572e4b51509768:gemini-3.7-flash"]   # model dự phòng (local-ai), thử lần lượt khi model lỗi 503 / quá tải / hết quota
-  research_models: ["api:6e1c336051db407a81f1d0a70469fe2e:gemini-3.7-flash", "api:21de53b9b6bb4078823f033f1533a95a:gemini-3.7-flash"]   # bước Research khi model của job chạy trên máy (Ollama, không có internet): model API, thử lần lượt
   # Engine claude qua Claude API (ADR-0013, PLAN G8.6): chỉ khi chủ studio bật trên app (Trạng thái → Engine & model) và máy
   # không có Claude CLI (không tự chuyển CLI → API trả tiền); key ANTHROPIC_API_KEY chỉ trong .env / secret store.
   claude_api_models:   # bí danh (claude_model: opus | sonnet | haiku) → model id + giá USD / 1 triệu token; nâng model = sửa ở đây

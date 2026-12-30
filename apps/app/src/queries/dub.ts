@@ -3,8 +3,10 @@
 // what changes when the step is made again (the step's updated time), so the new file is asked for at once.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { dubLines, dubSource, setDubMusic } from '@/api/dub';
-import type { DubMusicBody } from '@/api/types';
+import {
+  dubLines, dubSource, lyricSource, lyricWords, redoMusicLyric, saveLyricStyle, saveLyricWords, setDubMusic,
+} from '@/api/dub';
+import type { DubMusicBody, MusicLyricStyleEditBody, MusicLyricWordsEditBody } from '@/api/types';
 import { useJobs } from './jobs';
 import { keys } from './keys';
 
@@ -23,3 +25,21 @@ export function useSetDubMusic(id: string) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: (body: DubMusicBody) => setDubMusic(id, body), onSettled: () => qc.invalidateQueries({ queryKey: keys.jobs.all }) });
 }
+
+/** ADR-0065: what the "source" step of a music-lyric job prepared */
+export const useLyricSource = (id: string, v?: string | number | null) =>
+  useQuery({ queryKey: keys.jobs.lyricSource(id, v), queryFn: () => lyricSource(id), enabled: !!id && typeof window !== 'undefined' });
+
+/** ADR-0065: the timed lines of a music-lyric job */
+export const useLyricWords = (id: string, v?: string | number | null) =>
+  useQuery({ queryKey: keys.jobs.lyricWords(id, v), queryFn: () => lyricWords(id), enabled: !!id && typeof window !== 'undefined' });
+
+/** a change of a music-lyric job → its page, its files and the lists read again */
+function useLyricChange<V>(mutationFn: (v: V) => Promise<{ reply: string }>) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn, onSettled: () => qc.invalidateQueries({ queryKey: keys.jobs.all }) });
+}
+
+export const useRedoLyric = (id: string) => useLyricChange((stage: string) => redoMusicLyric(id, stage));
+export const useSaveLyricWords = (id: string) => useLyricChange((body: MusicLyricWordsEditBody) => saveLyricWords(id, body));
+export const useSaveLyricStyle = (id: string) => useLyricChange((body: MusicLyricStyleEditBody) => saveLyricStyle(id, body));

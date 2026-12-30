@@ -14,6 +14,7 @@ from services.beat import beat_worker as W
 
 pytestmark = pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg")
 VID = "dQw4w9WgXcQ"
+URL = f"https://www.youtube.com/watch?v={VID}"      # what fetch() is given: YouTube or a Facebook Reel (ADR-0068)
 
 
 def tone(path: Path, seconds: float = 3, freq: int = 440) -> Path:
@@ -59,17 +60,17 @@ def test_youtube_item_fetch_once_and_same_video_reused(data, monkeypatch):
         B.add_link("https://www.youtube.com/playlist?list=PL1")
     calls = []
 
-    def fake_fetch(vid, out, video=False):
-        calls.append(vid)
+    def fake_fetch(link, out, video=False):
+        calls.append(link)
         out.mkdir(parents=True, exist_ok=True)
-        return tone(out / f"Ngã 3 Nghị Lực - 7dnight [{vid}].mp3")
+        return tone(out / f"Ngã 3 Nghị Lực - 7dnight [{VID}].mp3")
     from services.beat import beat_fetch
     monkeypatch.setattr(beat_fetch, "fetch", fake_fetch)
     got = B.fetch(it["id"])
     assert got["title"] == "Ngã 3 Nghị Lực - 7dnight" and got["has_source"] and got["source"]["file"] == "source.mp3"
     assert not (B.folder(it["id"]) / "_dl").exists()
     B.fetch(it["id"])
-    assert calls == [VID]                                              # downloaded once
+    assert calls == [URL]                                              # downloaded once
 
 
 def test_split_writes_beat_and_result(data, monkeypatch):
@@ -213,7 +214,7 @@ def test_video_fetch_gives_the_song_and_karaoke_after_split(data, monkeypatch):
     def fake_fetch(vid, out, video=False):
         got.append(video)
         out.mkdir(parents=True, exist_ok=True)
-        return clip(out / f"Bài hát [{vid}].mp4") if video else tone(out / f"Bài hát [{vid}].mp3")
+        return clip(out / f"Bài hát [{VID}].mp4") if video else tone(out / f"Bài hát [{VID}].mp3")
     monkeypatch.setattr(beat_fetch, "fetch", fake_fetch)
     it = B.fetch(B.add_link(VID)["id"], video=True)
     d = B.folder(it["id"])
@@ -346,7 +347,7 @@ def test_video_fetch_brings_lyrics_too(data, monkeypatch):
     _s.path.insert(0, str(Path(__file__).parent))
     from test_lyrics import AUTO
     from services.beat import beat_fetch
-    monkeypatch.setattr(beat_fetch, "fetch", lambda vid, out, video=False: (out.mkdir(parents=True, exist_ok=True), clip(out / f"x [{vid}].mp4"))[1])
+    monkeypatch.setattr(beat_fetch, "fetch", lambda vid, out, video=False: (out.mkdir(parents=True, exist_ok=True), clip(out / f"x [{VID}].mp4"))[1])
     monkeypatch.setattr(beat_fetch, "fetch_subs", lambda vid, out: {"manual": None, "auto": AUTO})
     it = B.fetch(B.add_link(VID)["id"], video=True)
     assert it["has_lyrics"] and B.lyrics(B.folder(it["id"]))["source"] == "youtube_auto"

@@ -29,7 +29,9 @@ BASELINE = {"beat": 5, "bff": 24, "creative": 38, "edge": 2, "libs.contracts": 3
 # 17 (ADR-0059): media dub.source — the video + separated sound of a story-dub job (hundreds of MB: copied as files,
 #     ffprobe reads them)
 # 18 (ADR-0059): media dub_render.render — ffmpeg reads the source / voices and writes final.mp4 in the job folder
-LOCAL_PATH_MAX = 18
+# 19 (ADR-0065): media music_lyric._job_dir — ffmpeg / Whisper read the background and the song, write final.mp4
+# 20 (ADR-0065): bff POST /api/jobs — the uploaded background / song (up to 250 MB) are moved into the job as files
+LOCAL_PATH_MAX = 20
 
 
 def _calls():

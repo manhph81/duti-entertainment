@@ -14,13 +14,15 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
+from libs.common import ports
 from libs.contracts import beats, music_lyric as contract
 from libs.contracts import music_library
 from libs.platform import PROJECT_ROOT, artifacts
 from libs.platform.env import ffprobe, load_json, save_json
-from services.beat import lyrics as beat_lyrics
+from libs.platform.platform import has_ffmpeg_filter
 from services.media import dub_render, lyric_styles
 
 SRC = Path("assets") / "source"
@@ -54,6 +56,16 @@ def _probe_dur(path: Path) -> float:
     return float(info.get("duration") or 0.0)
 
 
+def _picture_s(path: Path) -> float:
+    """Length of the video STREAM: the file's own length is the song's even when the picture stopped earlier."""
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "csv=p=0", str(path)],
+                         capture_output=True, text=True).stdout.strip().strip(",")
+    try:
+        return float(out)
+    except ValueError:
+        return 0.0
+
+
 def _run(argv: list[str]) -> None:
     p = subprocess.run(argv, check=False, capture_output=True, text=True)
     if p.returncode != 0:
@@ -73,7 +85,6 @@ def source(job: str) -> dict:
     bg_rel: str
 
     if bg_kind in ("youtube", "beat"):
-        from libs.common import ports
         bid = ml.get("beat_id") or ports.beat().beat_add_link(ml.get("video_id") or ml["url"])["id"]
         folder = beats.folder(bid)
         vid = folder / "video.mp4"
@@ -204,7 +215,7 @@ def _group_sentences(heard: list[dict]) -> list[dict]:
             chunks[-1].append(curr)
     out: list[dict] = []
     for ch in chunks:
-        out.extend(beat_lyrics.group(ch))
+        out.extend(ports.beat().lyrics_group(ch))
     return out
 
 
@@ -253,7 +264,7 @@ def align(job: str) -> dict:
 
         if heard and raw_text.strip():
             plain_lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
-            aligned, _ = beat_lyrics.align(plain_lines, heard)
+            aligned, _ = ports.beat().lyrics_align(plain_lines, heard)
             out = {"lines": aligned, "source": "whisper_align"}
         elif heard:
             out = {"lines": _group_sentences(heard), "source": "whisper"}
@@ -282,7 +293,10 @@ def render(job: str) -> dict:
     words_doc = load_json(jdir / "assets" / "voice" / "words.json") or {"lines": []}
     if not src:
         raise MusicLyricRunError("Chưa có source.json")
+    if not has_ffmpeg_filter("ass"):
+        raise MusicLyricRunError("ffmpeg trên máy thiếu libass nên không đốt được lyric — cài bản ffmpeg có libass (kiểm bằng make doctor)")
 
+    t0 = time.time()
     bg_path = jdir / src["bg_file"]
     aud_path = jdir / src["audio_file"]
     dur = float(src.get("duration_s") or _probe_dur(aud_path))
@@ -322,7 +336,7 @@ def render(job: str) -> dict:
             v_core = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps=30"
         vfilter = f"[0:v]{v_core},format=yuv420p{dim_filter}{sub_filter}[v]"
         cmd = [
-            _ff(), "-y", "-v", "error", "-loop", "1", "-t", f"{dur:.3f}", "-i", str(bg_path),
+            _ff(), "-y", "-v", "error", "-loop", "1", "-framerate", "30", "-t", f"{dur:.3f}", "-i", str(bg_path),
             "-i", str(aud_path), "-filter_complex", f"{vfilter};{afilter}",
             "-map", "[v]", "-map", "[a]", "-t", f"{dur:.3f}",
             "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
@@ -334,7 +348,15 @@ def render(job: str) -> dict:
         start_s = float(ml.get("start_s") or 0.0)
         end_s = float(ml.get("end_s") or _probe_dur(bg_path))
         clip_s = max(1.0, end_s - start_s)
-        v_in = ["-stream_loop", "-1", "-ss", f"{start_s:.3f}", "-t", f"{clip_s:.3f}", "-i", str(bg_path)] if clip_s < dur else ["-ss", f"{start_s:.3f}", "-t", f"{dur:.3f}", "-i", str(bg_path)]
+        if clip_s >= dur:
+            v_in = ["-ss", f"{start_s:.3f}", "-t", f"{dur:.3f}", "-i", str(bg_path)]
+        else:                                          # shorter than the song: looped until the song ends (output -t)
+            loop = bg_path
+            if ml.get("start_s") or ml.get("end_s"):   # only the chosen part goes round: -ss would cut the first pass only
+                loop = bdir / "clip.mp4"
+                _run([_ff(), "-y", "-v", "error", "-ss", f"{start_s:.3f}", "-t", f"{clip_s:.3f}", "-i", str(bg_path), "-an",
+                      "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", str(loop)])
+            v_in = ["-stream_loop", "-1", "-i", str(loop)]
         vfilter = f"[0:v]fps=30,{fit},format=yuv420p{dim_filter}{sub_filter}[v]"
         cmd = [
             _ff(), "-y", "-v", "error", *v_in, "-i", str(aud_path),
@@ -344,20 +366,12 @@ def render(job: str) -> dict:
         ]
 
     _run(cmd)
-    out_dur = round(_probe_dur(out_mp4), 2)
-    rep = {
-        "file": "final.mp4",
-        "paths": ["final.mp4"],
-        "duration_s": out_dur,
-        "width": W,
-        "height": H,
-        "integrated_lufs": -14.0,
-        "checks": [{"name": "music_lyric_render", "pass": True, "value": f"style={ml.get('lyric_style')}"}],
-        "passed": True,
-        "frames": [],
-    }
-    artifacts.store().write_json(job, "render_report.json", rep, schema="render_report")
-    return rep
+    lines = words_doc.get("lines") or []
+    shown = _picture_s(out_mp4)
+    extra = [{"name": "Hình chạy hết bài nhạc", "pass": shown >= dur - dub_render.DURATION_TOL_S, "value": f"{shown:.2f}s"},
+             {"name": "Lyric đốt vào hình (libass)", "pass": bool(lines),
+              "value": f"{len(lines)} dòng · {ml.get('lyric_style', 'typewriter_left')}" if lines else "không có dòng lời nào"}]
+    return dub_render.report(jdir, out_mp4, dur, (W, H), extra, time.time() - t0, length_of="bài nhạc")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -365,15 +379,31 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("step", choices=("source", "align", "render"))
     p.add_argument("job")
     args = p.parse_args(argv)
+    from libs.platform import result
     try:
-        fn = {"source": source, "align": align, "render": render}[args.step]
-        res = fn(args.job)
-        print(json.dumps(res, ensure_ascii=False))
-        return 0
+        if args.step == "source":
+            out = source(args.job)
+            result.data(bg_type=out["bg_type"], duration_s=out["duration_s"])
+            result.wrote("source.json")
+        elif args.step == "align":
+            out = align(args.job)
+            result.data(lines=len(out["lines"]), source=out["source"])
+            result.wrote("assets/voice/words.json")
+        else:
+            out = render(args.job)
+            result.data(passed=out["passed"], duration_s=out["duration_s"])
+            result.wrote("final.mp4")
+            result.wrote("render_report.json")
+            if not out["passed"]:
+                bad = "; ".join(f"{c['name']}: {c['value']}" for c in out["checks"] if not c["pass"])
+                print(f"✘ QA video chưa đạt: {bad}")
+                return 1
+        print(json.dumps(out, ensure_ascii=False))
     except MusicLyricRunError as exc:
-        print(f"Lỗi: {exc}", file=sys.stderr)
-        return 1
+        raise SystemExit(f"✘ {exc}") from exc
+    return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from libs.platform import result   # --json · STUDIO_RESULT (libs/platform/result.py)
+    raise SystemExit(result.run("music_lyric", main, rc_kinds={2: "user_input"}))

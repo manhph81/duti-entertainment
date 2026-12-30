@@ -79,6 +79,7 @@ Quy ước task definition: xem mẫu [deploy/aws/ecs/taskdef.bff.example.json](
 - image theo SHA;
 - `user: 10001`, `readonlyRootFilesystem`, `/tmp` là volume;
 - bí mật chỉ trong `secrets` (Secrets Manager), không trong `environment`;
+- lệnh chạy `python -m services.bff.serve`, `STUDIO_LISTEN=0.0.0.0` để ALB vào được. Chỉ dùng với profile `hosted`: ở đó không ai được coi là "máy studio", mọi trình duyệt phải đăng nhập;
 - health check `/healthz`, `stopTimeout: 120`, log `awslogs`.
 
 Trước khi tạo `production`: spike G8.5 ước tính chi phí (NAT, ALB, RDS, Fargate) và thử LINE tải video qua `/media` (ADR-0012 *Đính chính*), trình anh/chị bằng ADR bổ sung.

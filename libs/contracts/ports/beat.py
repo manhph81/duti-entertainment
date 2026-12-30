@@ -79,3 +79,11 @@ class BeatPort(Protocol):
     def beat_choose_version(self, bid, key):
         """services.beat.beat.choose_version — Use another version (already separated) as the beat."""
         ...
+
+    def lyrics_align(self, lines, heard):
+        """services.beat.lyrics.align — Lyrics lines + heard words → (timed lines, share of syllables matched)."""
+        ...
+
+    def lyrics_group(self, heard, pause=None):
+        """services.beat.lyrics.group — No lyrics text: the heard words themselves, cut into lines where the singer pauses. `pause(t)` = how much of a"""
+        ...

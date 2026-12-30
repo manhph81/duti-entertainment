@@ -12,12 +12,13 @@
       "name": "bff",
       "image": "${ACCOUNT_ID}.dkr.ecr.${REGION}.amazonaws.com/duti/app:${GIT_SHA}",
       "essential": true,
-      "command": ["python", "-m", "services.bff"],
+      "command": ["python", "-m", "services.bff.serve", "--port", "8080", "--public-port", "0"],
       "user": "10001:10001",
       "readonlyRootFilesystem": true,
       "portMappings": [{ "containerPort": 8080, "protocol": "tcp", "name": "bff" }],
       "environment": [
         { "name": "DUTI_PROFILE", "value": "hosted" },
+        { "name": "STUDIO_LISTEN", "value": "0.0.0.0" },
         { "name": "TEMPORAL_NAMESPACE", "value": "duti-staging.${TEMPORAL_ACCOUNT}" },
         { "name": "DUTI_PUBLIC_APP_URL", "value": "https://app.${DOMAIN}" }
       ],

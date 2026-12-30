@@ -63,6 +63,9 @@
   },
   "overrides": {
     "postcss": "8.5.34",
-    "react-native": "0.88.1"
+    "react-native": "0.88.1",
+    "react-native-svg": {
+      "css-select": "7.0.0"
+    }
   }
 }

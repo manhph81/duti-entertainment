@@ -16,7 +16,7 @@ from libs.common import ports
 from libs.contracts.commands import Command
 from libs.contracts.tasks import KOKORO_VOICE_RE, VOICE_RE
 from libs.platform.platform import data_dir
-from services.bff import agent_policy, api
+from services.bff import agent_policy, api, repo
 from services.bff.api import _load, act, AutoMode, channel_id, CHANNEL_RE, delete_job, DubMusic, FILE_HEADERS, job_card, job_detail, JOB_RE, JobAction, JobChannel, JobCharacter, list_jobs, MEDIA_TYPES, music_file, MusicLyricStyleEdit, MusicLyricWordsEdit, NewJob, safe_file, StepEdit, TABS
 from services.bff.routes import Ctx
 from libs.platform import artifacts
@@ -136,7 +136,7 @@ def register(r: APIRouter, c: Ctx) -> None:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         if block.get("music_track"):
             music_file(block["music_track"])
-        stage_dir = data_dir() / "_staging" / "music-lyric"
+        stage_dir = repo.staging_dir()
         staged_files: list[str] = []
         for k in ("bg_file", "audio_file"):
             fn = block.get(k)
@@ -170,7 +170,7 @@ def register(r: APIRouter, c: Ctx) -> None:
                 raise HTTPException(status_code=400, detail="Nhạc chỉ nhận .wav, .mp3, .m4a, .flac, .ogg hoặc .mp4")
         else:
             raise HTTPException(status_code=400, detail="kind phải là bg, audio hoặc lyrics")
-        stage_dir = data_dir() / "_staging" / "music-lyric"
+        stage_dir = repo.staging_dir()
         stage_dir.mkdir(parents=True, exist_ok=True)
         unique = f"{uuid.uuid4().hex[:8]}_{safe_name}"[:120]
         dst = stage_dir / unique
@@ -262,7 +262,7 @@ def register(r: APIRouter, c: Ctx) -> None:
                     st.write_text(jid, ml.LYRICS_FILE, mlyric["lyrics"] + "\n")
                 src_dir = st.local_path(jid, "assets/source")
                 src_dir.mkdir(parents=True, exist_ok=True)
-                stage_dir = data_dir() / "_staging" / "music-lyric"
+                stage_dir = repo.staging_dir()
                 for fn in mlyric["staged"]:
                     shutil.move(str(stage_dir / fn), str(src_dir / fn))
             if cartoon or story:

@@ -2,7 +2,7 @@
 # Duti Entertainment — one image for every Python service (ADR-0015).
 #   docker build --target test .      → runs the test suite inside the image (CI)
 #   docker build --target runtime .   → image pushed to Amazon ECR, run by ECS Fargate / docker compose
-# The command is chosen by the ECS task definition / compose (e.g. `python -m services.bff` after PLAN G2).
+# The command is chosen by the ECS task definition / compose (e.g. `python -m services.bff.serve` after PLAN G2).
 # GPU / MLX workers never run in this image: they stay native on the studio machine (ADR-0002, ADR-0014).
 # `docker compose up` (ADR-0037) builds `studio` = the files of `runtime` (with the Expo web app exported by the `web`
 # stage at /app/apps/app/dist) + Node, HyperFrames and headless Chrome for cartoon renders (ADR-0039), code copied last.
@@ -71,7 +71,7 @@ COPY . /app
 COPY --from=web /web/dist /app/apps/app/dist
 USER 10001:10001
 ENTRYPOINT ["/usr/bin/tini", "--"]
-CMD ["python", "-c", "print('duti image: set the command in the ECS task definition / compose, e.g. python -m services.bff (PLAN G2)')"]
+CMD ["python", "-c", "print('duti image: set the command in the ECS task definition / compose, e.g. python -m services.bff.serve (PLAN G2)')"]
 
 # ---- anim: HyperFrames (version locked in tools/hyperframes) + its headless Chrome, for 2D cartoon renders (ADR-0039) --
 FROM ${NODE_IMAGE} AS anim
@@ -164,5 +164,5 @@ FROM studio_deps AS studio
 COPY --from=web /web/dist /app/apps/app/dist
 COPY . /app
 ENTRYPOINT ["/usr/bin/tini", "--"]
-CMD ["python", "-c", "print('duti image: set the command in compose, e.g. python -m services.bff')"]
+CMD ["python", "-c", "print('duti image: set the command in compose, e.g. python -m services.bff.serve')"]
 USER 10001:10001

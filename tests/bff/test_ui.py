@@ -47,11 +47,15 @@ def test_game_pages_are_sandboxed(client):
 
 
 @pytest.mark.skipif(not NODE, reason="needs node")
-def test_ui_modules_parse_and_unit():
-    files = sorted((PROJECT_ROOT / "ui" / "js").rglob("*.js"))
+def test_ui_modules_parse_and_unit(tmp_path):
+    # a copy beside a package.json of type "module": .js parses as ES modules on every Node (the flag
+    # --experimental-default-type is gone from Node 26, ADR-0068)
+    shutil.copytree(PROJECT_ROOT / "ui" / "js", tmp_path / "js")
+    (tmp_path / "package.json").write_text('{"type": "module"}', encoding="utf-8")
+    files = sorted((tmp_path / "js").rglob("*.js"))
     assert files
     for f in files:
-        r = subprocess.run([NODE, "--experimental-default-type=module", "--check", str(f)], capture_output=True, text=True)
+        r = subprocess.run([NODE, "--check", str(f)], capture_output=True, text=True)
         assert r.returncode == 0, f"{f.name}: {r.stderr[-400:]}"
     r = subprocess.run([NODE, str(PROJECT_ROOT / "tests" / "ui" / "unit.mjs"), str(PROJECT_ROOT)], capture_output=True, text=True)
     assert r.returncode == 0 and "UI unit OK" in r.stdout, r.stderr[-600:]

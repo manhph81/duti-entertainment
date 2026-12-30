@@ -35,7 +35,7 @@ def test_a_bad_story_dub_is_refused_before_a_job_exists(env):  # noqa: F811
     before = sorted(p.name for p in env.root.iterdir())
     bad = [
         _job(story="   "),                                                         # empty story
-        _job(story="x" * 20001),                                                   # too long once cleaned
+        _job(story="x" * 40001),                                                   # too long once cleaned
         _job(dub={"link": "https://vimeo.com/1", "licence": "mine"}),              # not YouTube
         _job(dub={"link": LINK, "beat_id": "20261209-101500-ab12", "licence": "mine"}),   # two sources
         _job(dub={"beat_id": "20261209-101500-ab12", "licence": "mine"}),          # no such song
