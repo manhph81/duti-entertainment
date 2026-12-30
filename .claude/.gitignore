@@ -1,0 +1,3 @@
+hooks/*.log
+hooks/*.state
+settings.local.json

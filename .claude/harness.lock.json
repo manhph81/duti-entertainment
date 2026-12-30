@@ -1,0 +1,185 @@
+{
+  "version": "1.3.0",
+  "kind": "both",
+  "docs": "docs/harness",
+  "skipped": [
+    "ADR-template.md",
+    "auto-format.mjs",
+    "ba-review-customer-docs",
+    "ba-write-spec-part-a",
+    "basic-design-screen-list",
+    "basic-design-screens",
+    "block-customer-edits.mjs",
+    "build_traceability.py",
+    "check-spec",
+    "db-design",
+    "est-spec",
+    "qa-review",
+    "qa-sync",
+    "qa-triage",
+    "quality-gate.mjs",
+    "ui-mock",
+    "write-test-case",
+    "xlsxdump.py"
+  ],
+  "files": {
+    ".claude/.gitignore": {
+      "t": "repo/.claude/.gitignore",
+      "th": "1ce29f34a7335deac25baf975d2707995ed4a2d939c597ed1187cb3aba131b23",
+      "fh": "1ce29f34a7335deac25baf975d2707995ed4a2d939c597ed1187cb3aba131b23"
+    },
+    ".claude/agents/code-reviewer.md": {
+      "t": "repo/.claude/agents/code-reviewer.md",
+      "th": "e5523444933dd7cd91d7b392d81943c7b6089d40e488fd4852ed24040e23e237",
+      "fh": null
+    },
+    ".claude/agents/codebase-researcher.md": {
+      "t": "repo/.claude/agents/codebase-researcher.md",
+      "th": "49489c39afba5c684c258220bcbd67cd4049a0944767a5d500631cd97ff54c7e",
+      "fh": "72d6f0461b7de4c0a697cfb06821b6a7d5edbd511778c9637f54d283abb32df8",
+      "vars": {
+        "READ_SCOPE": "`services/`, `libs/`, `apps/app/`, `ui/`, `tools/`, `scripts/`, `pipelines/`, `skills/`, `schemas/`, `config/`, `tests/`, `docs/`, `MAP.md`, `ARCHITECTURE.md`",
+        "NO_READ_SCOPE": "`projects/`, `.compose/`, `.venv/`, `node_modules/`, `dist/`; `studio/` và `gateway/` chỉ là shim, tìm ở `services/`"
+      }
+    },
+    ".claude/agents/test-engineer.md": {
+      "t": "repo/.claude/agents/test-engineer.md",
+      "th": "562d7dbc58890c6ad8a26d275c0cfa857e307afd354cb2860f2184338eb28e4a",
+      "fh": "2e6134b3df36c4c1cf1bab7e6e3bd249992c0522a242bb18d8928cb8210bad77",
+      "vars": {
+        "NO_READ_SOURCE": "Code nguồn `services/`, `libs/`, `apps/app/app/`, `apps/app/src/` (trừ `__tests__/`)",
+        "TEST_DIRS": "`tests/`, `apps/app/src/**/__tests__/`, `apps/app/e2e/`",
+        "TEST_STYLE": "Python: `tests/<service>/test_<tên>.py`, dựng app như `tests/bff/test_api.py:21-42`, luôn đặt `STUDIO_DATA_DIR` về `tmp_path`; app: `apps/app/src/**/__tests__/<tên>.test.tsx`, mock `@/queries/…` như `apps/app/src/components/system/__tests__/capabilities.test.tsx`",
+        "TEST_CMD": "uv run pytest -q <file>` hoặc `npm --prefix apps/app run test -- <file>"
+      }
+    },
+    ".claude/hooks/block-commands.mjs": {
+      "t": "repo/.claude/hooks/block-commands.mjs",
+      "th": "362f43e27785e04c2b74571eb158d82dcb6052d8afc819235c5672714229abca",
+      "fh": null
+    },
+    ".claude/hooks/block-test-edits.mjs": {
+      "t": "repo/.claude/hooks/block-test-edits.mjs",
+      "th": "f613a0a286f815aeb9d24a961740605f1207a8277729767fe304118cb9cde474",
+      "fh": "62afe7099da68ef5966cbe3edcde183719e5825afa32eab8222a2ba280b2e4b7",
+      "vars": {
+        "TEST_PATTERNS": "^tests\\//,\n    /^apps\\/app\\/.*\\/__tests__\\//,\n    /^apps\\/app\\/e2e\\/"
+      }
+    },
+    ".claude/scripts/quality-gate.sh": {
+      "t": "repo/.claude/scripts/quality-gate.sh",
+      "th": "b442a224ea99893cad080c01ee0fb30f49b585054a0ba60db436a090b3e363e9",
+      "fh": null
+    },
+    ".claude/settings.json": {
+      "t": "repo/.claude/settings.json",
+      "th": "0a23781edc57f82de024e6dfc34da293992a504940004ee9860d022cd9dc18f0",
+      "fh": null
+    },
+    ".claude/skills/approve/SKILL.md": {
+      "t": "repo/.claude/skills/approve/SKILL.md",
+      "th": "a7246a8f717ae3ad8268bbcf2883678f493aa825c1eecedd50da3fd047723b08",
+      "fh": "a7246a8f717ae3ad8268bbcf2883678f493aa825c1eecedd50da3fd047723b08"
+    },
+    ".claude/skills/ba-impact-analysis/SKILL.md": {
+      "t": "docs/.claude/skills/ba-impact-analysis/SKILL.md",
+      "th": "9784b6d50b477271fecbbd92779fae335d5d18131857dc9f2b71b307cb8d5a51",
+      "fh": "9784b6d50b477271fecbbd92779fae335d5d18131857dc9f2b71b307cb8d5a51"
+    },
+    ".claude/skills/code-reviewer/SKILL.md": {
+      "t": "repo/.claude/skills/code-reviewer/SKILL.md",
+      "th": "b31d4f2b2555055d3cb035d8f7b50523780b4a87d4ea3aeb74a5062de5a36e1f",
+      "fh": "b31d4f2b2555055d3cb035d8f7b50523780b4a87d4ea3aeb74a5062de5a36e1f"
+    },
+    ".claude/skills/dev-code-senior/SKILL.md": {
+      "t": "repo/.claude/skills/dev-code-senior/SKILL.md",
+      "th": "8d402e91d97663d94cad57ddcc95c451317528f47c7be7c5e3e3efe85891f83b",
+      "fh": "8d402e91d97663d94cad57ddcc95c451317528f47c7be7c5e3e3efe85891f83b"
+    },
+    ".claude/skills/release-note/SKILL.md": {
+      "t": "docs/.claude/skills/release-note/SKILL.md",
+      "th": "f1c6b09e52f97a7e7da78dd3db30751877cfa1adbe766467a09b5273f42c841c",
+      "fh": "f1c6b09e52f97a7e7da78dd3db30751877cfa1adbe766467a09b5273f42c841c"
+    },
+    ".claude/skills/test-design-techniques/SKILL.md": {
+      "t": "repo/.claude/skills/test-design-techniques/SKILL.md",
+      "th": "73c49c2d13a4fb2ffdefbaea85b0bbf877c06a98799cc92f13eea2b0a1627507",
+      "fh": "73c49c2d13a4fb2ffdefbaea85b0bbf877c06a98799cc92f13eea2b0a1627507"
+    },
+    ".claude/skills/ui-options/SKILL.md": {
+      "t": "docs/.claude/skills/ui-options/SKILL.md",
+      "th": "2b34aa5029ac4d30c866cf0f2a1cbd3e9584e39b49eeb7f29c109a2a39977298",
+      "fh": null
+    },
+    ".claude/skills/write-bug-report/SKILL.md": {
+      "t": "docs/.claude/skills/write-bug-report/SKILL.md",
+      "th": "c63b82be8c36809eb0fc50cc8cb48b9c2c970fc9e7f178043bc9230689ffdb61",
+      "fh": "c63b82be8c36809eb0fc50cc8cb48b9c2c970fc9e7f178043bc9230689ffdb61"
+    },
+    "AGENTS.md": {
+      "t": "repo/AGENTS.md",
+      "th": "6965f1c1ba2d1d1fbd2ba351413b3f7d512f57eb6ef196de9601517b6783941e",
+      "fh": null
+    },
+    "ARCHITECTURE.md": {
+      "t": "repo/ARCHITECTURE.md",
+      "th": "f5e10bc37f6f778fe729d7bdf8362c61496e0d726085faff7489811093c43d76",
+      "fh": null
+    },
+    "CLAUDE.md": {
+      "t": "repo/CLAUDE.md",
+      "th": "4d38695fd16a937f3abf8f23c5969cde8d6baaacae6959f2a9e3844ec59e6b9d",
+      "fh": null
+    },
+    "REVIEW.md": {
+      "t": "repo/REVIEW.md",
+      "th": "1856aef8a6b07a8f27d2a4c4eccd1d8e2d407ecd89d4df82de353ffdc259b90b",
+      "fh": null
+    },
+    "docs/harness/changes/_template/README.md": {
+      "t": "docs/changes/_template/README.md",
+      "th": "ccc86f7097e23834612bce39df170cd7d167c28f88a837e0eadac2466507e175",
+      "fh": "ccc86f7097e23834612bce39df170cd7d167c28f88a837e0eadac2466507e175"
+    },
+    "docs/harness/changes/_template/customer/README.md": {
+      "t": "docs/changes/_template/customer/README.md",
+      "th": "7831e151202311080f8b011ea17c3224767a6e653b447a4b9b154b501e6e8481",
+      "fh": "7831e151202311080f8b011ea17c3224767a6e653b447a4b9b154b501e6e8481"
+    },
+    "docs/harness/changes/_template/intent.md": {
+      "t": "docs/changes/_template/intent.md",
+      "th": "73193d0c6fb5849d2b197086d92b089727d4d46b8163653d42cf8504677165f1",
+      "fh": null
+    },
+    "docs/harness/changes/_template/plan.md": {
+      "t": "docs/changes/_template/plan.md",
+      "th": "121ef4f91d59cb79171bff2b896b8156d618306429f5acafd06fb82bcc829900",
+      "fh": "121ef4f91d59cb79171bff2b896b8156d618306429f5acafd06fb82bcc829900"
+    },
+    "docs/harness/changes/_template/release-note.md": {
+      "t": "docs/changes/_template/release-note.md",
+      "th": "942e48496cfa619e5ecd884a6db428bbf8afca9e6117a767073e7773f47dc4a7",
+      "fh": "942e48496cfa619e5ecd884a6db428bbf8afca9e6117a767073e7773f47dc4a7"
+    },
+    "docs/harness/changes/_template/review.md": {
+      "t": "docs/changes/_template/review.md",
+      "th": "de5e00947c7643ae116004b4c7f42fa803b1ff43ea8fe50ba1d979f2c9e215c7",
+      "fh": "de5e00947c7643ae116004b4c7f42fa803b1ff43ea8fe50ba1d979f2c9e215c7"
+    },
+    "docs/harness/changes/_template/spec.md": {
+      "t": "docs/changes/_template/spec.md",
+      "th": "e47f0fbdca5a4f0f3db3f8e47c836d3099cd31ea71f1693dee058da6a8195bc5",
+      "fh": null
+    },
+    "docs/harness/changes/_template/test-report.md": {
+      "t": "docs/changes/_template/test-report.md",
+      "th": "c256b38b691070ff25e12ae75745929e2dd6ca3bbf6a21ef441a3e3e234cd063",
+      "fh": "c256b38b691070ff25e12ae75745929e2dd6ca3bbf6a21ef441a3e3e234cd063"
+    },
+    "docs/harness/harness.md": {
+      "t": "docs/harness.md",
+      "th": "af423b5616bfda79d511b634575413f1e960e21232a9ac9f793e65fdb020a597",
+      "fh": null
+    }
+  }
+}

@@ -7,6 +7,9 @@ Cập nhật mỗi khi thêm, xoá hoặc đổi tên thư mục / file quan tr�
 | [README.md](README.md) | Kiến trúc Orchestrator + Saga, 11 mục (§11 SDLC + Harness) | 1 | ✅ |
 | [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) | Quy tắc chung cho mọi agent · import + rule riêng Claude | 1 | ✅ |
 | [MAP.md](MAP.md) | File này | 1 | ✅ |
+| [docs/harness/](docs/harness/harness.md) | Quy trình gói việc với agent (cổng duyệt, baseline, việc tiếp theo), sổ duyệt / thay đổi / chi phí, mẫu gói `changes/_template/` | 2 | ✅ dựng 2026-12-30 |
+| [ARCHITECTURE.md](ARCHITECTURE.md) · [REVIEW.md](REVIEW.md) | Hiện trạng code có `file:dòng` + phát hiện chưa sửa · checklist review 3 lượt | 2 · 3 | ✅ |
+| `.claude/` (`settings.json` · `rules/` · `agents/` · `hooks/` · `scripts/quality-gate.sh` · `skills/`) | Quyền, quy ước theo loại file, 3 agent, Hook chặn lệnh nguy hiểm + chặn sửa test có sẵn, Quality Gate, skill quy trình (`harness.lock.json` = phiên bản khung) | 2 · 3 | ✅ |
 | [context/](context/README.md) | Kiến thức nghiệp vụ cho agent | 1 | ✅ chép ở G2 (test parity tĩnh) |
 | [SPEC.md](SPEC.md) | Tiêu chí nghiệm thu port P-1…P-7 + kế thừa SPEC nguồn + nhật ký thay đổi yêu cầu | 2 | ✅ |
 | [PLAN.md](PLAN.md) | Kế hoạch port G0–G7 | 2 | ✅ đã duyệt 2026-12-01 |

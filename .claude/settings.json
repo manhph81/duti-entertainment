@@ -1,0 +1,56 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv run pytest:*)",
+      "Bash(make check)",
+      "Bash(make test)",
+      "Bash(make lint)",
+      "Bash(make schemas)",
+      "Bash(make secrets)",
+      "Bash(make licenses)",
+      "Bash(make parity)",
+      "Bash(make app-check)",
+      "Bash(npm --prefix apps/app run typecheck)",
+      "Bash(npm --prefix apps/app run lint)",
+      "Bash(npm --prefix apps/app run test:*)",
+      "Bash(npm --prefix apps/app run check)",
+      "Bash(bash -n:*)",
+      "Bash(bash .claude/scripts/quality-gate.sh:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./apps/app/.env)",
+      "Read(./.compose/**)",
+      "Read(./.venv/**)",
+      "Read(./apps/app/node_modules/**)",
+      "Read(./apps/app/dist/**)",
+      "Read(./**/__pycache__/**)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(git push:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-commands.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-test-edits.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}
