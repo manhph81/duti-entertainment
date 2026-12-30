@@ -1,7 +1,7 @@
 # ADR-0066: Docker compose dùng chung phiên đăng nhập Claude Code của máy
 
 > Ngày: 2026-12-28 · Người quyết định: chủ dự án · Người yêu cầu: chủ dự án (chat: "Đã login ở claude cli thì khi run docker cũng login cùng session này luôn") · Người soạn: AI agent (Claude Code)
-> Trạng thái: **Chấp nhận** (chủ dự án duyệt 2026-12-28)
+> Trạng thái: **Chấp nhận** (chủ dự án duyệt 2026-12-28) · bổ sung bởi [ADR-0069](0069-macos-copy-claude-login.md) (macOS)
 > Thay một phần: [ADR-0039](0039-compose-full-studio.md) §"Giai đoạn 4" (đăng nhập Claude riêng một lần trong container).
 
 ## Bối cảnh

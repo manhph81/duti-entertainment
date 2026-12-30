@@ -68,6 +68,21 @@ docker compose exec -it gateway claude
 ```
 gõ `/login`, làm theo hướng dẫn, xong gõ `/exit`. Thông tin đăng nhập nằm trong volume `duti-data` (`state/claude`, `CLAUDE_CONFIG_DIR`), không vào image / log; `docker compose up --build` không mất. Kiểm tra: `docker compose exec gateway claude -p "ok"` trả lời được. Chưa đăng nhập thì bước dùng engine `claude` báo lỗi đăng nhập — chọn engine khác (Local-AI / Agent chat) hoặc đăng nhập.
 
+*macOS — chép phiên của máy, không đăng nhập lần hai* ([ADR-0069](adr/0069-macos-copy-claude-login.md)): thao tác tay, chỉ khi bạn chấp nhận rủi ro bên dưới; `make compose-up` không tự làm. Stack đang chạy, ở gốc repo (macOS có thể hỏi quyền Keychain → *Allow*):
+```bash
+security find-generic-password -s "Claude Code-credentials" -w \
+  | python3 -I -c 'import json,sys; print(json.dumps({"claudeAiOauth": json.load(sys.stdin)["claudeAiOauth"]}))' \
+  | docker compose exec -T gateway sh -c 'umask 077; cd /var/lib/duti/state/claude || exit 1
+      [ ! -e .credentials.json ] || { echo "da co phien, khong ghi de"; exit 1; }
+      cat > .credentials.tmp; [ -s .credentials.tmp ] || { rm -f .credentials.tmp; echo "khong doc duoc phien"; exit 1; }
+      mv .credentials.tmp .credentials.json'
+docker compose exec gateway claude auth status      # "loggedIn": true
+```
+Dùng cho cả `gateway` và `creative`; UI cập nhật sau khoảng 1 phút. Lưu ý:
+- Đây là **hai bản** của một phiên: một bên làm mới token thì bên kia có thể bị đăng xuất, kể cả CLI trên máy. Đổi tài khoản trên máy thì Docker không đổi theo. Đừng `claude auth logout` trong container.
+- Docker bị đăng xuất, hoặc lệnh báo đã có phiên: đăng nhập riêng bằng `docker compose exec -it gateway claude auth login`, không chép lại. CLI trên máy bị đăng xuất: `claude auth login` trên máy.
+- Token nằm dạng file trong volume `duti-data`: không chia sẻ, không sao lưu volume này ra ngoài.
+
 **AI local trong Docker** ([ADR-0041](adr/0041-compose-local-ai-on-host.md), mặc định từ [ADR-0044](adr/0044-compose-equals-local.md)): engine `local`, Lab, model Ollama, giải phóng VRAM dùng **local-ai-agent đang chạy native trên máy** (`~/local-ai-agent/scripts/run.sh`, `:8888` + Ollama `:11434`). `compose.yaml` đã trỏ sẵn vào máy (`host.docker.internal`).
 1. Env của local-ai-agent (file env nó đọc, vd `.env.dev`): thêm `UI_ALLOWED_HOSTS=host.docker.internal`, rồi chạy lại `scripts/run.sh`.
 2. `make compose-up` (tự gắn token `compose.localai.yaml` và cầu `local-ai-bridge` khi cần). Tự đặt `COMPOSE_FILE` trong `.env` thì nhớ giữ `compose.localai.yaml`; Docker Engine cài thẳng trong WSL / Linux thì thêm `COMPOSE_PROFILES=local-ai-bridge` — cầu chỉ nghe ở IP `docker0`, không mở cổng ra LAN. Docker Desktop (Windows, Mac) không cần cầu.
